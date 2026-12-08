@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08",
+  "version": "20260712065531",
+  "postCount": "3",
+  "posts": [
+    {
+      "id": "00001",
+      "title": "5 Copilot concepts in under 5 minutes",
+      "status": "Published",
+      "modified": "2026-12-08T07:59:55Z",
+      "category": "Copilot",
+      "slug": "5-copilot-concepts-in-under-5-minutes"
+    },
+    {
+      "id": "00002",
+      "title": "How Microsoft uses Copilot in SharePoint, and how you can get started",
+      "status": "Published",
+      "modified": "2026-12-08T08:06:00Z",
+      "category": "Copilot",
+      "slug": "how-microsoft-uses-copilot-in-sharepoint-and-how-you-can-get-started"
+    },
+    {
+      "id": "00045",
+      "title": "365 Evergreen sample canvas app",
+      "status": "Published",
+      "modified": "2026-12-08T07:32:42Z",
+      "category": null,
+      "slug": "365-evergreen-sample-canvas-app"
+    }
+  ]
+}

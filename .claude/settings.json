@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write"
+    ]
+  },
+  "enabledPlugins": {
+    "ui-theme-designer@anthropic-plugin-directory": true
+  }
+}

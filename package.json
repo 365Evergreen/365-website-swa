@@ -1,0 +1,44 @@
+{
+  "name": "e365-website",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "pnpm": {
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "@babel/*",
+        "@eslint/*"
+      ]
+    }
+  },
+  "scripts": {
+    "dev": "pnpm -r dev",
+    "build": "pnpm -r build",
+    "deploy": "pnpm -r deploy",
+    "dev:public": "pnpm --filter @e365website/public dev",
+    "build:public": "pnpm --filter @e365website/public build",
+    "deploy:public": "pnpm --filter @e365website/public deploy",
+    "dev:editor": "pnpm --filter @e365website/editor dev",
+    "build:editor": "pnpm --filter @e365website/editor build",
+    "deploy:editor": "pnpm --filter @e365website/editor deploy"
+    },
+"devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "typescript": "^5.8.0",
+    "vite": "8.3.8",
+    "wrangler": "catalog:"
+  },
+  "dependencies": {
+    "@cloudflare/ai-chat": "^0.12.3",
+    "@types/node": "26.6.11",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "agents": "^0.34.1",
+    "ai": "^7.0.183",
+    "lucide-react": "^1.80.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

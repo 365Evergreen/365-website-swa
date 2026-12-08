@@ -1,0 +1,14 @@
+{
+  "$schema": "https://aka.ms/azure/static-web-apps-cli/schema",
+  "configurations": {
+    "e365-swa-editor": {
+      "appLocation": ".",
+      "outputLocation": "dist",
+      "appBuildCommand": "pnpm build",
+      "run": "pnpm dev",
+      "appDevserverUrl": "http://localhost:5173",
+      "appName": "365-evergreen-editor",
+      "resourceGroup": "365evergreen-rg"
+    }
+  }
+}

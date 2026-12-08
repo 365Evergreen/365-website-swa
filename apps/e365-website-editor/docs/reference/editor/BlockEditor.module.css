@@ -1,0 +1,108 @@
+.outer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.shell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: flex-start;
+}
+.drawer {
+  position: sticky;
+  top: 56px;
+  align-self: flex-start;
+  width: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+  height: calc(100vh - 56px);
+  background: #fff;
+  border-right: 0 solid #e0e0e0;
+  transition: width 0.2s;
+}
+.drawerOpen {
+  width: 280px;
+  border-right-width: 1px;
+  overflow-y: auto;
+}
+.drawerHead {
+  padding: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid #e0e0e0;
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px;
+  width: 280px;
+  box-sizing: border-box;
+}
+.blockBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 4px;
+  min-height: 78px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #f6f7f7;
+  color: #1e1e1e;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-align: center;
+}
+.blockBtn:hover:not(:disabled) {
+  border-color: #2271b1;
+  color: #2271b1;
+  background: #fff;
+}
+.blockBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.canvas {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+}
+.page {
+  position: relative;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 2rem 0 6rem;
+}
+.page :global(.ProseMirror .has-block-focus) {
+  outline: 1px solid #3858e9;
+  outline-offset: 4px;
+}
+.page :global(.ProseMirror:not(.ProseMirror-focused) .has-block-focus) {
+  outline-color: transparent;
+}
+.page :global(.ProseMirror) {
+  outline: none;
+  min-height: 40vh;
+}
+.page :global(.ProseMirror p.is-editor-empty:first-child::before) {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: #9a9a9a;
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  .drawer {
+    position: fixed;
+    left: 0;
+    top: 56px;
+    z-index: 60;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+  }
+}

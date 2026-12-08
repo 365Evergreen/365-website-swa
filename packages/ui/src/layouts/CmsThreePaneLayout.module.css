@@ -1,0 +1,133 @@
+.layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'header header header'
+    'left main right'
+    'footer footer footer';
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  position: relative;
+}
+
+.header {
+  grid-area: header;
+  z-index: var(--z-sticky);
+  background-color: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border);
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.left,
+.right {
+  background-color: var(--color-bg-sidebar);
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  transition: width var(--transition-normal), transform var(--transition-normal), opacity var(--transition-fast);
+}
+
+.left {
+  grid-area: left;
+  width: 17.5rem;
+  border-right: 1px solid var(--color-border);
+}
+
+.right {
+  grid-area: right;
+  width: 19rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.paneClosed {
+  width: 0;
+  border-color: transparent;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background-color: var(--color-surface);
+  position: relative;
+}
+
+.footer {
+  grid-area: footer;
+  background-color: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  z-index: var(--z-sticky);
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'main'
+      'footer';
+  }
+
+  .left,
+  .right {
+    position: fixed;
+    top: 3.5rem;
+    bottom: 0;
+    z-index: var(--z-modal);
+    box-shadow: var(--shadow-lg);
+    max-width: calc(100vw - var(--space-7));
+  }
+
+  .left {
+    left: 0;
+    width: 18rem;
+  }
+
+  .right {
+    right: 0;
+    width: 19rem;
+  }
+
+  .left.paneClosed {
+    width: 18rem;
+    transform: translateX(-100%);
+  }
+
+  .right.paneClosed {
+    width: 19rem;
+    transform: translateX(100%);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 3.5rem 0 0 0;
+    background-color: var(--color-overlay);
+    z-index: var(--z-modal-backdrop);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}

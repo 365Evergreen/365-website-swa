@@ -1,0 +1,6 @@
+.shell { min-height: 100vh; background: #f5f6f8; color: #242424; }
+.shell[data-editing="true"] { height: 100dvh; min-height: 0; }
+.header { height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid #e5e5e5; }
+.brand { color: #0f6cbd; font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+.environment { color: #616161; font-size: .875rem; }
+@media (max-width: 640px) { .header { padding: 0 16px; } }

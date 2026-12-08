@@ -1,0 +1,183 @@
+.wrapper {
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fafafa;
+}
+
+.toolbar button {
+    border: 1px solid #c7c7c7;
+    background: #fff;
+    border-radius: 4px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.toolbar button[data-active="true"] {
+    background: #deecf9;
+    border-color: #0f6cbd;
+}
+
+.toolbar button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+.editor {
+    min-height: 360px;
+    padding: 20px;
+    outline: none;
+    line-height: 1.65;
+}
+
+.editor h2 {
+    margin: 1.4em 0 .5em;
+}
+
+.editor p:first-child {
+    margin-top: 0;
+}
+
+.workspace {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.workspace>aside {
+    flex-shrink: 0;
+    border-top: 0;
+    border-left: 0;
+    border-bottom: 0;
+    border-radius: 0;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+}
+
+.formatting {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.editor :global([data-type="callout"]) {
+    margin: 16px 0;
+    padding: 16px;
+    background: #edf5fc;
+    border-left: 4px solid #0f6cbd;
+    border-radius: 4px;
+}
+
+.editor :global([data-type="columns"]) {
+    display: flex;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.editor :global([data-type="column"]) {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px dashed #a19f9d;
+    border-radius: 4px;
+}
+
+.editor details {
+    margin: 16px 0;
+    border: 1px solid #d1d1d1;
+    border-radius: 5px;
+    padding: 12px;
+}
+
+.editor summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.editor img,
+.editor video,
+.editor audio,
+.editor iframe {
+    display: block;
+    max-width: 100%;
+    margin: 16px 0;
+}
+
+.editor img {
+    height: auto;
+}
+
+.editor iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #d1d1d1;
+    border-radius: 4px;
+}
+
+.editor pre {
+    background: #f5f6f7;
+    padding: 16px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+
+.editor blockquote {
+    border-left: 3px solid #a19f9d;
+    padding-left: 16px;
+    margin-left: 0;
+}
+
+.editor :global(.ProseMirror-selectednode) {
+    outline: 3px solid #0f6cbd;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1200px) {
+    .workspace {
+        flex-direction: column;
+    }
+
+    .workspace>aside {
+        width: 100%;
+        box-sizing: border-box;
+        border-bottom: 1px solid #e1dfdd;
+    }
+
+    .content {
+        width: 100%;
+    }
+}
+
+@media (max-width: 680px) {
+    .editor :global([data-type="columns"]) {
+        flex-direction: column;
+    }
+}

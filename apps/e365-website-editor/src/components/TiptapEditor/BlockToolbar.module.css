@@ -1,0 +1,21 @@
+.toolbar { position: absolute; left: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; width: max-content; max-width: 100%; padding: 4px; background: #fff; border: 1px solid #ccc; border-radius: 3px; box-shadow: 0 2px 6px #00000014; }
+.toolbar[aria-hidden="true"] { visibility: hidden; }
+.toolbar button, .toolbar summary, .identity { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 2px; background: transparent; color: #242424; cursor: pointer; }
+.toolbar button:hover, .toolbar summary:hover { background: #f0f0f0; }
+.toolbar button[aria-pressed="true"] { background: #1e1e1e; color: #fff; }
+.toolbar button:disabled, .toolbar select:disabled { opacity: .35; cursor: not-allowed; }
+.toolbar select { min-height: 36px; max-width: 125px; border: 0; padding: 0 8px; background: #fff; color: #242424; font: inherit; font-size: .8125rem; }
+.toolbar .alignment { max-width: 110px; }
+.movers { display: flex; flex-direction: column; border-right: 1px solid #ddd; margin-right: 4px; padding-right: 4px; }
+.movers button { height: 20px; width: 28px; }
+.separator { height: 24px; width: 1px; background: #ddd; margin: 0 4px; }
+.more { position: relative; }
+.more summary { list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.menu { position: absolute; right: 0; top: 100%; min-width: 180px; padding: 6px; background: #fff; border: 1px solid #ccc; box-shadow: 0 4px 12px #00000014; }
+.menu button { justify-content: flex-start; gap: 8px; width: 100%; padding: 0 8px; font: inherit; font-size: .8125rem; white-space: nowrap; }
+@media (max-width: 600px) {
+  .toolbar button, .toolbar summary { width: 30px; height: 32px; }
+  .movers button { width: 24px; height: 18px; }
+  .toolbar select { max-width: 105px; padding: 0 4px; font-size: .75rem; }
+}

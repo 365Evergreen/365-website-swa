@@ -1,0 +1,31 @@
+.drawer { width: 320px; min-width: 0; align-self: start; position: sticky; top: 16px; border: 1px solid #e1dfdd; border-radius: 8px; background: #fff; overflow: hidden; }
+.drawer[hidden] { display: none; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-bottom: 1px solid #e1dfdd; }
+.header h2 { margin: 0; font-size: 1.2rem; }
+.header button { border: 0; background: transparent; color: #616161; cursor: pointer; font-size: 1.6rem; }
+.body { max-height: calc(100dvh - 300px); overflow-y: auto; padding: 20px; }
+.identity { margin: 0 0 20px; color: #616161; font-size: .8rem; }
+.fields { display: grid; gap: 18px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fields label { display: grid; gap: 9px; font-weight: 600; }
+.fields input, .fields textarea, .fields select { box-sizing: border-box; width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #a19f9d; border-radius: 7px; background: #fff; color: #242424; font: inherit; font-weight: 400; }
+.fields textarea { resize: vertical; }
+.fields textarea:focus-visible { outline: 3px solid #0f6cbd; outline-offset: 2px; }
+.fields .fileInput { display: none; }
+.help { margin: -7px 0 5px; font-weight: 400; font-size: .8rem; color: #616161; line-height: 1.5; }
+.upload { padding: 10px; border: 1px solid #a19f9d; border-radius: 6px; background: #fff; color: #242424; cursor: pointer; font-weight: 600; }
+.footer { padding: 16px 20px 20px; border-top: 1px solid #e1dfdd; }
+.footer p { margin: 0 0 12px; font-size: .8rem; line-height: 1.5; color: #616161; }
+.footer button { width: 100%; padding: 11px 14px; border: 0; border-radius: 6px; background: #0f6cbd; color: #fff; font-weight: 700; cursor: pointer; }
+.fields:disabled { opacity: .65; }
+.fields:disabled button { cursor: not-allowed; }
+.error { color: #a4262c; font-size: .875rem; }
+.drawer[data-docked="true"] { width: auto; height: 100%; position: static; align-self: stretch; display: flex; flex-direction: column; border: 0; border-left: 1px solid #ddd; border-radius: 0; }
+.drawer[data-docked="true"][hidden] { display: none; }
+.drawer[data-docked="true"] .header { padding: 14px 20px; min-height: 30px; }
+.drawer[data-docked="true"] .header h2 { font-size: .875rem; }
+.drawer[data-docked="true"] .body { flex: 1; min-height: 0; max-height: none; padding: 24px 20px; }
+.drawer[data-docked="true"] .fields { gap: 20px; font-size: .8125rem; }
+.drawer[data-docked="true"] .fields input, .drawer[data-docked="true"] .fields textarea, .drawer[data-docked="true"] .fields select { border-radius: 2px; font-size: .8125rem; padding: 9px 10px; }
+.drawer[data-docked="true"] .upload { border-radius: 2px; font-size: .8125rem; }
+.drawer[data-docked="true"] .footer button { background: #fff; color: #0f6cbd; border: 1px solid #0f6cbd; border-radius: 2px; font-size: .8125rem; }
+@media (max-width: 900px) { .drawer { position: static; width: 100%; } .body { max-height: 55dvh; } }

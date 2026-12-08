@@ -1,0 +1,16 @@
+{
+  "name": "@e365website",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.0.0",
+  "exports": {
+    "./ui": "./ui/src/index.ts",
+    "./ui/*": "./ui/src/*",
+    "./layouts": "./ui/src/layouts",
+    "./layouts/*": "./ui/src/layouts/*",
+    "./menus": "./ui/src/menus",
+    "./menus/*": "./ui/src/menus/*",
+    "./components": "./ui/src/components",
+    "./components/*": "./ui/src/components/*"
+  }
+}
