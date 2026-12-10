@@ -1,34 +1,16 @@
-import type { JSONContent } from "@tiptap/core";
+import type { Extensions, JSONContent } from "@tiptap/core";
 import { useEditor } from "@tiptap/react";
-import { useEffect, useMemo, useRef } from "react";
-import { toEditorDocument } from "../../lib/contentBlocks";
-import { contentExtensions } from "../TiptapEditor/extensions";
-import { ImageUpload, type ImageUploadOptions } from "../TiptapEditor/ImageUpload";
+import { useEffect } from "react";
+import { toEditorDocument } from "@e365website/blocks";
 import styles from "./RichTextEditor.module.css";
 
 export function useContentEditor(
+  extensions: Extensions,
   value: JSONContent[],
   onChange: (value: JSONContent[]) => void,
   disabled = false,
   onSlash?: () => void,
-  imageUpload?: ImageUploadOptions,
 ) {
-  const uploadHandlers = useRef(imageUpload);
-  useEffect(() => { uploadHandlers.current = imageUpload; });
-  const hasUploads = Boolean(imageUpload);
-  const extensions = useMemo(() => [
-    ...contentExtensions,
-    ...(hasUploads ? [ImageUpload.configure({
-      upload: (file: File) => {
-        if (!uploadHandlers.current) throw new Error("Image uploading is unavailable.");
-        return uploadHandlers.current.upload(file);
-      },
-      onError: (message: string) => {
-        if (!uploadHandlers.current) throw new Error(message);
-        uploadHandlers.current.onError(message);
-      },
-    })] : []),
-  ], [hasUploads]);
   const editor = useEditor({
     extensions,
     content: toEditorDocument(value),
@@ -49,7 +31,21 @@ export function useContentEditor(
   });
 
   useEffect(() => {
-    if (editor && JSON.stringify(editor.getJSON().content ?? []) !== JSON.stringify(value)) {
+    if (!editor) return;
+
+    // Compare the documents, not their JSON. The editor's JSON always carries
+    // the schema's default attribute values, while the stored payload only
+    // carries the attributes that were explicitly set, so a JSON comparison
+    // would report a difference on every keystroke and reset the document.
+    let incoming;
+    try {
+      incoming = editor.schema.nodeFromJSON(toEditorDocument(value));
+    } catch (error) {
+      console.error("The saved blocks could not be read into the editor.", error);
+      return;
+    }
+
+    if (!editor.state.doc.eq(incoming)) {
       editor.commands.setContent(toEditorDocument(value), { emitUpdate: false });
     }
   }, [editor, value]);

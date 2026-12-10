@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { blocksSchema } from './contentBlocks';
+import { blocksSchema } from '@e365website/blocks';
 
 const slugSchema = z.string().regex(
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/,

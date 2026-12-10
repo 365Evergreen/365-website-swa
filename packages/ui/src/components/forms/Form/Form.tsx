@@ -1,6 +1,6 @@
 import React from 'react';
 import type { FormProps } from './Form.types';
-import {Container} from '@paulibaby/ui/components';
+import {Container} from '../../../layouts';
 import styles from './Form.module.css';
     
 const Form: React.FC<FormProps> = (props) => {

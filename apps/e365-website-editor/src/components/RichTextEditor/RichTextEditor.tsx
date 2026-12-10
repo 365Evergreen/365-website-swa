@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import { useId, useRef, useState } from "react";
 import { BlockDrawer } from "../BlockDrawer/BlockDrawer";
+import { useEditorExtensions } from "../TiptapEditor/extensions";
 import { useContentEditor } from "./useContentEditor";
 import styles from "./RichTextEditor.module.css";
 
@@ -15,7 +16,8 @@ export function RichTextEditor({ value, onChange, disabled = false }: RichTextEd
   const [blocksOpen, setBlocksOpen] = useState(false);
   const drawerId = useId();
   const blocksButton = useRef<HTMLButtonElement>(null);
-  const editor = useContentEditor(value, onChange, disabled, () => setBlocksOpen(true));
+  const extensions = useEditorExtensions();
+  const editor = useContentEditor(extensions, value, onChange, disabled, () => setBlocksOpen(true));
 
   if (!editor) return <p>Preparing editor…</p>;
 

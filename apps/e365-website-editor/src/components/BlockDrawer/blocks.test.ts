@@ -1,11 +1,10 @@
 import { getSchema } from "@tiptap/core";
-import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
-import { blockExtensions } from "../RichTextEditor/blockExtensions";
+import { createSchemaExtensions } from "@e365website/blocks";
 import { blocks, createBlock, isMediaBlock, mediaUrl, searchBlocks } from "./blocks";
 
 describe("drawer blocks", () => {
-  const schema = getSchema([StarterKit.configure({ codeBlock: false }), ...blockExtensions]);
+  const schema = getSchema(createSchemaExtensions());
 
   it("finds blocks by trimmed, case-insensitive labels and multiword queries", () => {
     expect(searchBlocks("  HEADING 2 ").map((block) => block.type)).toEqual(["heading2"]);
@@ -55,7 +54,7 @@ describe("drawer blocks", () => {
     ["https://example.com/embed", false],
     ["https://www.youtube-nocookie.com.evil.example/embed", false],
   ])("restricts embed permissions to trusted video origins: %s", (src, trusted) => {
-    const node = schema.node("embed", { src, title: "Video" });
+    const node = schema.node("iframe", { src, title: "Video" });
     const output = node.type.spec.toDOM?.(node);
     expect(output).toMatchObject(["iframe", {
       sandbox: trusted ? "allow-scripts allow-presentation allow-same-origin" : "allow-scripts allow-presentation",

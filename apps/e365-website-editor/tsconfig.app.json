@@ -18,7 +18,11 @@
     "jsx": "react-jsx",
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    "types": ["vite/client", "vitest/globals"]
+    "types": ["vite/client", "vitest/globals"],
+    "paths": {
+      "@e365website/blocks": ["../../packages/blocks/src/index.ts"],
+      "@e365website/blocks/react": ["../../packages/blocks/src/react/index.ts"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "../../packages/blocks/src"]
 }

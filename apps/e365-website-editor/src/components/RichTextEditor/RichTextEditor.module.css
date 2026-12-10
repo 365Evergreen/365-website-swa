@@ -88,67 +88,6 @@
     border: 0;
 }
 
-.editor :global([data-type="callout"]) {
-    margin: 16px 0;
-    padding: 16px;
-    background: #edf5fc;
-    border-left: 4px solid #0f6cbd;
-    border-radius: 4px;
-}
-
-.editor :global([data-type="columns"]) {
-    display: flex;
-    gap: 16px;
-    margin: 16px 0;
-}
-
-.editor :global([data-type="column"]) {
-    flex: 1;
-    min-width: 0;
-    padding: 12px;
-    border: 1px dashed #a19f9d;
-    border-radius: 4px;
-}
-
-.editor details {
-    margin: 16px 0;
-    border: 1px solid #d1d1d1;
-    border-radius: 5px;
-    padding: 12px;
-}
-
-.editor summary {
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.editor img,
-.editor video,
-.editor audio,
-.editor iframe {
-    display: block;
-    max-width: 100%;
-    margin: 16px 0;
-}
-
-.editor img {
-    height: auto;
-}
-
-.editor iframe {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 1px solid #d1d1d1;
-    border-radius: 4px;
-}
-
-.editor pre {
-    background: #f5f6f7;
-    padding: 16px;
-    border-radius: 5px;
-    overflow-x: auto;
-}
-
 .editor blockquote {
     border-left: 3px solid #a19f9d;
     padding-left: 16px;
@@ -173,11 +112,5 @@
 
     .content {
         width: 100%;
-    }
-}
-
-@media (max-width: 680px) {
-    .editor :global([data-type="columns"]) {
-        flex-direction: column;
     }
 }

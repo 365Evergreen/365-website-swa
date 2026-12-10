@@ -7,12 +7,13 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
+import { insertBlockAtSelection } from "@e365website/blocks";
 import { BlockDrawer } from "../../components/BlockDrawer/BlockDrawer";
 import { createBlock } from "../../components/BlockDrawer/blocks";
 import type { UploadableMediaType } from "../../components/BlockDrawer/types";
 import { useContentEditor } from "../../components/RichTextEditor/useContentEditor";
 import { BlockToolbar } from "../../components/TiptapEditor/BlockToolbar";
-import { insertBlockAtSelection } from "../../components/TiptapEditor/BlockFocus";
+import { useEditorExtensions } from "../../components/TiptapEditor/extensions";
 import { Prose } from "../../components/TiptapEditor/Prose";
 import { SettingsDrawer } from "../../components/SettingsDrawer/SettingsDrawer";
 import type { PostSettings } from "../../components/SettingsDrawer/types";
@@ -100,13 +101,14 @@ export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error
     requestAnimationFrame(() => document.getElementById(blocksId)?.querySelector<HTMLInputElement>('input[type="search"]')?.focus());
   }
 
-  const editor = useContentEditor(post.Blocks, (Blocks) => onChange({ Blocks }), saving, openInserter, {
+  const extensions = useEditorExtensions({
     upload: async (file) => {
       setUploadError(null);
       return getMediaUrl(post.postId, await onUpload(file));
     },
     onError: setUploadError,
   });
+  const editor = useContentEditor(extensions, post.Blocks, (Blocks) => onChange({ Blocks }), saving, openInserter);
   const editorState = useEditorState({
     editor,
     selector: ({ editor: current }) => {

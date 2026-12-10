@@ -12,6 +12,8 @@
   ],
   "references": [
     { "path": "packages/ui" },
-    { "path": "apps/e365-website-public"}
+    { "path": "packages/blocks" },
+    { "path": "apps/e365-web-public" },
+    { "path": "apps/e365-website-editor" }
   ]
 }

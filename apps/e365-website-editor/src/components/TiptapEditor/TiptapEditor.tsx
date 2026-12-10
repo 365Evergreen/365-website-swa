@@ -1,8 +1,7 @@
 import { Editor } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
 import type { Doc } from "../../services/storageUrl";
-import { ImageUpload } from "./ImageUpload";
-import { contentExtensions } from "./extensions";
+import { createEditorExtensions } from "./extensions";
 import proseStyles from "./Prose.module.css";
 import styles from "./TiptapEditor.module.css";
 
@@ -54,13 +53,12 @@ export function TiptapEditor({
     const instance = new Editor({
       element: host.current!,
       content: initialContent,
-      extensions: [
-        ...contentExtensions,
-        ImageUpload.configure({
+      extensions: createEditorExtensions({
+        imageUpload: {
           upload: (f) => handlers.current.onUpload(f),
           onError: (m) => handlers.current.onError(m),
-        }),
-      ],
+        },
+      }),
       onUpdate: ({ editor }) =>
         handlers.current.onChange(editor.getJSON() as Doc),
       onTransaction: () => setTick((n) => n + 1),
@@ -156,26 +154,26 @@ export function TiptapEditor({
             <>
               <Btn
                 label="Info"
-                active={editor.isActive("callout", { variant: "info" })}
+                active={editor.isActive("callout", { type: "info" })}
                 run={() =>
-                  chain().updateAttributes("callout", { variant: "info" }).run()
+                  chain().updateAttributes("callout", { type: "info" }).run()
                 }
               />
               <Btn
                 label="Warn"
-                active={editor.isActive("callout", { variant: "warning" })}
+                active={editor.isActive("callout", { type: "warning" })}
                 run={() =>
                   chain()
-                    .updateAttributes("callout", { variant: "warning" })
+                    .updateAttributes("callout", { type: "warning" })
                     .run()
                 }
               />
               <Btn
                 label="Success"
-                active={editor.isActive("callout", { variant: "success" })}
+                active={editor.isActive("callout", { type: "success" })}
                 run={() =>
                   chain()
-                    .updateAttributes("callout", { variant: "success" })
+                    .updateAttributes("callout", { type: "success" })
                     .run()
                 }
               />

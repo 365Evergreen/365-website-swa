@@ -5,8 +5,9 @@ import {
   MoreVertical, Pilcrow, Quote, Trash2,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { deleteBlock, duplicateBlock, getActiveBlock, moveBlock } from "./BlockFocus";
-import { codeLanguages } from "../tiptap/CodeBlockExtension/languages";
+import {
+  alignableTypes, codeLanguages, deleteBlock, duplicateBlock, getActiveBlock, moveBlock,
+} from "@e365website/blocks";
 import styles from "./BlockToolbar.module.css";
 
 interface Props {
@@ -27,7 +28,7 @@ export function BlockToolbar({ editor, visible, disabled, surfaceRef }: Props) {
     : editor.isActive("heading", { level: 3 }) ? "heading3"
     : editor.isActive("codeBlock") ? "codeBlock"
     : editor.isActive("blockquote") ? "blockquote" : "paragraph";
-  const alignable = ["paragraph", "heading", "image", "video", "audio", "embed", "iframe", "youtube", "vimeo"].includes(kind);
+  const alignable = (alignableTypes as readonly string[]).includes(kind);
   const language = String(editor.getAttributes("codeBlock").language ?? "plaintext");
 
   useLayoutEffect(() => {
@@ -89,6 +90,7 @@ export function BlockToolbar({ editor, visible, disabled, surfaceRef }: Props) {
           if (block) editor.commands.updateAttributes(kind, { textAlign: event.target.value });
         }}>
         <option value="left">Align left</option><option value="center">Align center</option><option value="right">Align right</option>
+        <option value="justify">Justify</option>
       </select>}
       {editor.isActive("codeBlock") && <select aria-label="Code language" value={language} disabled={disabled}
         onChange={(event) => { editor.commands.updateAttributes("codeBlock", { language: event.target.value }); }}>
