@@ -1,4 +1,4 @@
-@import '@365website/ui';
+@import '@e365website/ui/src/tokens.css';
 
 :root {
     font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;

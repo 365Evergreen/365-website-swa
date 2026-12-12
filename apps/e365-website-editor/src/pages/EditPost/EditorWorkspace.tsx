@@ -102,11 +102,13 @@ export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error
   }
 
   const extensions = useEditorExtensions({
-    upload: async (file) => {
-      setUploadError(null);
-      return getMediaUrl(post.postId, await onUpload(file));
+    imageUpload: {
+      upload: async (file) => {
+        setUploadError(null);
+        return getMediaUrl(post.postId, await onUpload(file));
+      },
+      onError: setUploadError,
     },
-    onError: setUploadError,
   });
   const editor = useContentEditor(extensions, post.Blocks, (Blocks) => onChange({ Blocks }), saving, openInserter);
   const editorState = useEditorState({
