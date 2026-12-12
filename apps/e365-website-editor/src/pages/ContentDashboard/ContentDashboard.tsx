@@ -80,14 +80,6 @@ export function ContentDashboard() {
     return () => controller.abort();
   }, [selectedSource?.key, refreshKey]);
 
-  function selectSource(key: string) {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set("source", key);
-      return next;
-    }, { replace: true });
-  }
-
   const categories = useMemo(() => {
     if (!result) return [];
     return Array.from(
@@ -120,17 +112,6 @@ export function ContentDashboard() {
           </p>
         </div>
         <div>
-          {enabledSources.length > 1 && (
-            <select
-              aria-label="Content source"
-              value={selectedSource?.key ?? ""}
-              onChange={(event) => selectSource(event.target.value)}
-            >
-              {enabledSources.map((source) => (
-                <option key={source.key} value={source.key}>{source.displayName}</option>
-              ))}
-            </select>
-          )}
           <button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading || !selectedSource}>
             {loading ? "Refreshing…" : "Refresh index"}
           </button>
