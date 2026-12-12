@@ -4,63 +4,50 @@ import {
   it,
 } from "vitest";
 
-import { buildBlobUrl, buildWorkerUrl } from "./storageUrl";
+import { buildApiUrl } from "./storageUrl";
 
-import { getDraftBlobPath } from "./blobService";
+import { getDraftApiPath } from "./blobService";
 
-const endpoint =
-  "https://e365webstorage.blob.core.windows.net";
+describe("API URL construction", () => {
+  it("builds the draft index URL", () => {
+    expect(
+      buildApiUrl("/api", "index")
+    ).toBe("/api/index");
+  });
 
-describe("Azure blob URL construction", () => {
-  it("builds the posts index URL", () => {
-    const url = buildBlobUrl(
-      endpoint,
-      "contentdrafts",
-      "posts/index.json",
-      "?sv=test&sp=r"
-    );
-
-    expect(url).toBe(
-      `${endpoint}/contentdrafts/posts/index.json?sv=test&sp=r`
-    );
+  it("strips trailing slashes from the base URL", () => {
+    expect(
+      buildApiUrl("https://editor.example.com/api/", "index")
+    ).toBe("https://editor.example.com/api/index");
   });
 
   it("builds a postId-based draft path", () => {
     expect(
-      getDraftBlobPath("00001")
+      getDraftApiPath("00001")
     ).toBe(
-      "posts/00001/post.json"
+      "posts/00001"
     );
   });
 
   it("builds the complete draft URL", () => {
-    const url = buildBlobUrl(
-      endpoint,
-      "contentdrafts",
-      getDraftBlobPath("00003"),
-      "?sv=test&sp=rw"
+    expect(
+      buildApiUrl("/api", getDraftApiPath("00003"))
+    ).toBe(
+      "/api/posts/00003"
     );
+  });
 
-    expect(url).toBe(
-      `${endpoint}/contentdrafts/posts/00003/post.json?sv=test&sp=rw`
+  it("encodes path segments", () => {
+    expect(
+      buildApiUrl("/api", "posts/00001/media/cover%20image.webp")
+    ).toBe(
+      "/api/posts/00001/media/cover%2520image.webp"
     );
   });
 
   it("rejects path traversal in a postId", () => {
     expect(() =>
-      getDraftBlobPath("../00001")
+      getDraftApiPath("../00001")
     ).toThrow("Invalid postId");
-  });
-});
-
-describe("Worker URL construction", () => {
-  it("maps the request path directly onto blobs, without a container segment", () => {
-    expect(buildWorkerUrl("https://drafts.example.com", "posts/00001/post.json")).toBe(
-      "https://drafts.example.com/posts/00001/post.json"
-    );
-
-    expect(buildWorkerUrl("https://drafts.example.com/", "media/00001/cover.webp")).toBe(
-      "https://drafts.example.com/media/00001/cover.webp"
-    );
   });
 });

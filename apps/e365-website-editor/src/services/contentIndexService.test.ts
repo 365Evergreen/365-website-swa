@@ -6,20 +6,12 @@ import {
   vi,
 } from "vitest";
 
-import type { StorageConfig } from "../config/storage";
+import type { ApiConfig } from "../config/api";
 
 import { getDraftIndex } from "./contentIndexService";
 
-vi.mock("./authService", () => ({
-  getAuthHeaders: vi.fn().mockResolvedValue({ Authorization: "Bearer test" }),
-}));
-
-const config: StorageConfig = {
-  endpoint: "https://drafts.example.com",
-
-  draftIndexBlobPath: "posts/index.json",
-
-  mediaPathPrefix: "media",
+const config: ApiConfig = {
+  baseUrl: "https://editor.example.com/api",
 };
 
 const payload = {
@@ -49,7 +41,7 @@ afterEach(() => {
 
 describe("getDraftIndex", () => {
   it(
-    "fetches and validates contentdrafts/posts/index.json",
+    "fetches and validates the index from the drafts API",
     async () => {
       const fetchMock = vi.fn().mockResolvedValue(
         new Response(JSON.stringify(payload), {
@@ -70,11 +62,11 @@ describe("getDraftIndex", () => {
       );
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "https://drafts.example.com/posts/index.json",
+        "https://editor.example.com/api/index",
         expect.objectContaining({
           cache: "no-cache",
           headers: expect.objectContaining({
-            Authorization: "Bearer test",
+            Accept: "application/json",
           }),
         })
       );
@@ -101,6 +93,6 @@ describe("getDraftIndex", () => {
 
     await expect(
       getDraftIndex(undefined, config)
-    ).rejects.toThrow("blob not found");
+    ).rejects.toThrow("not found");
   });
 });

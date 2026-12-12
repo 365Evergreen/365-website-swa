@@ -6,39 +6,17 @@ export function assertSafeSegment(value: string, label: string): void {
   }
 }
 
-export function encodeBlobPath(path: string): string {
+export function encodeApiPath(path: string): string {
   const cleanPath = path.replace(/^\/+|\/+$/g, "");
   if (!cleanPath || cleanPath.split("/").some((part) => !part || part === "." || part === "..")) {
-    throw new Error("Invalid blob path");
+    throw new Error("Invalid API path");
   }
 
   return cleanPath.split("/").map(encodeURIComponent).join("/");
 }
 
-export function buildBlobUrl(
-  endpoint: string,
-  container: string,
-  blobPath: string,
-  sasToken = "",
-): string {
-  assertSafeSegment(container, "container");
-  const base = `${endpoint.replace(/\/+$/, "")}/${container}/${encodeBlobPath(blobPath)}`;
-  const query = sasToken.trim().replace(/^\?/, "");
-  return query ? `${base}?${query}` : base;
-}
-
-/**
- * Builds a URL against the drafts worker, which maps the request path
- * directly onto blobs inside its bound containers (no container segment).
- */
-export function buildWorkerUrl(endpoint: string, blobPath: string): string {
-  return `${endpoint.replace(/\/+$/, "")}/${encodeBlobPath(blobPath)}`;
-}
-
-export function redactQuery(url: string): string {
-  const parsed = new URL(url);
-  parsed.search = "";
-  return parsed.toString();
+export function buildApiUrl(baseUrl: string, path: string): string {
+  return `${baseUrl.replace(/\/+$/, "")}/${encodeApiPath(path)}`;
 }
 
 export type Doc = Record<string, unknown>;

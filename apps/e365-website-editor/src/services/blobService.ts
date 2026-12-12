@@ -1,7 +1,4 @@
-import {
-  storageConfig,
-  type StorageConfig,
-} from "../config/storage";
+import { apiConfig, type ApiConfig } from "../config/api";
 
 import type { PostContent } from "../types/content";
 import { postContentSchema } from "../lib/contentSchema";
@@ -13,39 +10,37 @@ import {
 
 import {
   assertSafeSegment,
-  buildWorkerUrl,
+  buildApiUrl,
 } from "./storageUrl";
 
-import { getAuthHeaders } from "./authService";
-
-export interface BlobDocument<T> {
+export interface DraftDocument<T> {
   content: T;
   etag: string;
 }
 
 /**
- * Returns the relative path of a post
- * inside the contentdrafts container.
+ * Returns the API path of a post.
  */
-export function getDraftBlobPath(
+export function getDraftApiPath(
   postId: string
 ): string {
   assertSafeSegment(postId, "postId");
 
-  return `posts/${postId}/post.json`;
+  return `posts/${postId}`;
 }
 
 /**
- * Retrieves an existing draft from Azure Blob Storage.
+ * Retrieves an existing draft from the drafts API,
+ * which reads it from the SharePoint drafts library.
  */
 export async function getDraft(
   postId: string,
   signal?: AbortSignal,
-  config: StorageConfig = storageConfig
-): Promise<BlobDocument<PostContent>> {
-  const url = buildWorkerUrl(
-    config.endpoint,
-    getDraftBlobPath(postId)
+  config: ApiConfig = apiConfig
+): Promise<DraftDocument<PostContent>> {
+  const url = buildApiUrl(
+    config.baseUrl,
+    getDraftApiPath(postId)
   );
 
   const response = await fetch(url, {
@@ -53,7 +48,6 @@ export async function getDraft(
 
     headers: {
       Accept: "application/json",
-      ...(await getAuthHeaders()),
     },
 
     cache: "no-cache",
@@ -75,7 +69,7 @@ export async function getDraft(
 
   if (!etag) {
     throw new Error(
-      "Azure did not return an ETag for the draft"
+      "The drafts API did not return an ETag for the draft"
     );
   }
 
@@ -105,7 +99,7 @@ export async function saveDraft(
   postId: string,
   content: PostContent,
   etag: string,
-  config: StorageConfig = storageConfig
+  config: ApiConfig = apiConfig
 ): Promise<string> {
   if (content.postId !== postId) {
     throw new Error(
@@ -113,9 +107,9 @@ export async function saveDraft(
     );
   }
 
-  const url = buildWorkerUrl(
-    config.endpoint,
-    getDraftBlobPath(postId)
+  const url = buildApiUrl(
+    config.baseUrl,
+    getDraftApiPath(postId)
   );
 
   const response = await fetch(url, {
@@ -124,7 +118,6 @@ export async function saveDraft(
     headers: {
       "Content-Type": "application/json",
       "If-Match": etag,
-      ...(await getAuthHeaders()),
     },
 
     body: JSON.stringify(postContentSchema.parse(content)),
@@ -151,7 +144,7 @@ export async function saveDraft(
 
   if (!newEtag) {
     throw new Error(
-      "Save succeeded but Azure returned no ETag"
+      "Save succeeded but the drafts API returned no ETag"
     );
   }
 

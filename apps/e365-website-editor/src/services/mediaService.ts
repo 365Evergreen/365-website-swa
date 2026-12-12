@@ -1,35 +1,32 @@
-import { storageConfig, type StorageConfig } from "../config/storage";
+import { apiConfig, type ApiConfig } from "../config/api";
 import { BlobRequestError, describeHttpFailure } from "./httpErrors";
-import { assertSafeSegment, encodeBlobPath } from "./storageUrl";
+import { assertSafeSegment, buildApiUrl } from "./storageUrl";
 
-import { getAuthHeaders } from "./authService";
-
-export function getMediaBlobPath(
+export function getMediaApiPath(
   postId: string,
   filename: string,
-  config: StorageConfig = storageConfig,
 ): string {
   assertSafeSegment(postId, "postId");
   if (!filename || filename.includes("/") || filename === "." || filename === "..") {
     throw new Error("Invalid media filename");
   }
-  return `${config.mediaPathPrefix}/${postId}/${filename}`;
+  return `posts/${postId}/media/${filename}`;
 }
 
 export function getMediaUrl(
   postId: string,
   filename: string,
-  config: StorageConfig = storageConfig,
+  config: ApiConfig = apiConfig,
 ): string {
-  // Media GETs are served publicly by the drafts worker so they work in
-  // <img> tags; only uploads require the Entra bearer token.
-  return `${config.endpoint.replace(/\/+$/, "")}/${encodeBlobPath(getMediaBlobPath(postId, filename, config))}`;
+  // Media is served by the drafts API, which is same-origin and protected by
+  // SWA authentication, so it works in <img> tags without any tokens.
+  return buildApiUrl(config.baseUrl, getMediaApiPath(postId, filename));
 }
 
 export async function uploadMedia(
   postId: string,
   file: File,
-  config: StorageConfig = storageConfig,
+  config: ApiConfig = apiConfig,
 ): Promise<void> {
   const url = getMediaUrl(postId, file.name, config);
 
@@ -37,7 +34,6 @@ export async function uploadMedia(
     method: "PUT",
     headers: {
       "Content-Type": file.type || "application/octet-stream",
-      ...(await getAuthHeaders()),
     },
     body: file,
   });

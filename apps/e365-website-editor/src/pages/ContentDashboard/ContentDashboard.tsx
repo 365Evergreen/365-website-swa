@@ -69,7 +69,7 @@ export function ContentDashboard() {
         <div>
           <p className={styles.eyebrow}>Content catalogue</p>
           <h1>Drafts</h1>
-          <p className={styles.lead}>Browse the latest snapshot from <code>contentdrafts/posts/index.json</code>.</p>
+          <p className={styles.lead}>Browse the latest snapshot from the drafts library: <code>posts/index.json</code>.</p>
         </div>
         <button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh index"}

@@ -1,15 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { StorageConfig } from "../config/storage";
+import type { ApiConfig } from "../config/api";
 import { getDraft, saveDraft } from "./blobService";
 
-vi.mock("./authService", () => ({
-  getAuthHeaders: vi.fn().mockResolvedValue({ Authorization: "Bearer test" }),
-}));
-
-const config: StorageConfig = {
-  endpoint: "https://drafts.example.com",
-  draftIndexBlobPath: "posts/index.json",
-  mediaPathPrefix: "media",
+const config: ApiConfig = {
+  baseUrl: "https://editor.example.com/api",
 };
 const post = {
   postId: "00001", title: "An article", slug: "an-article", category: "Copilot", featuredImage: "cover.webp",
@@ -34,6 +28,15 @@ describe("draft block persistence", () => {
     })));
     const result = await getDraft("00001", undefined, config);
     expect(result).toEqual({ content: post, etag: '"loaded"' });
+  });
+
+  it("reads the draft from the drafts API", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(JSON.stringify(post), {
+      headers: { ETag: '"loaded"' },
+    }));
+    vi.stubGlobal("fetch", fetch);
+    await getDraft("00001", undefined, config);
+    expect(fetch.mock.calls[0]?.[0]).toBe("https://editor.example.com/api/posts/00001");
   });
 
   it("writes the whole post with an array, nested block objects, metadata, and the original ETag", async () => {
