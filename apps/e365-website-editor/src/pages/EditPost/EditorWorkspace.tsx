@@ -23,6 +23,7 @@ import editorStyles from "../../components/RichTextEditor/RichTextEditor.module.
 import styles from "./EditPost.module.css";
 
 interface EditorWorkspaceProps {
+  source: string;
   post: PostContent;
   saving: boolean;
   uploading: boolean;
@@ -35,7 +36,7 @@ interface EditorWorkspaceProps {
   onUpload: (file: File) => Promise<string>;
 }
 
-function Preview({ post, onClose, returnFocusRef }: { post: PostContent; onClose: () => void; returnFocusRef: RefObject<HTMLButtonElement | null> }) {
+function Preview({ post, source, onClose, returnFocusRef }: { post: PostContent; source: string; onClose: () => void; returnFocusRef: RefObject<HTMLButtonElement | null> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const [imageFailed, setImageFailed] = useState(false);
@@ -45,7 +46,7 @@ function Preview({ post, onClose, returnFocusRef }: { post: PostContent; onClose
     try {
       coverUrl = post.featuredImage.startsWith("https://")
         ? new URL(post.featuredImage).href
-        : getMediaUrl(post.postId, post.featuredImage);
+        : getMediaUrl(source, post.postId, post.featuredImage);
     } catch (cause: unknown) {
       coverError = cause instanceof Error ? cause.message : "The cover image URL is invalid.";
     }
@@ -77,7 +78,7 @@ function Preview({ post, onClose, returnFocusRef }: { post: PostContent; onClose
   );
 }
 
-export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error, message, onChange, onSave, onUpload }: EditorWorkspaceProps) {
+export function EditorWorkspace({ source, post, saving, uploading, dirty, canSave, error, message, onChange, onSave, onUpload }: EditorWorkspaceProps) {
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 1099px)").matches);
   const [blocksOpen, setBlocksOpen] = useState(!compact);
   const [settingsOpen, setSettingsOpen] = useState(!compact);
@@ -102,11 +103,13 @@ export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error
   }
 
   const extensions = useEditorExtensions({
-    upload: async (file) => {
-      setUploadError(null);
-      return getMediaUrl(post.postId, await onUpload(file));
+    imageUpload: {
+      upload: async (file) => {
+        setUploadError(null);
+        return getMediaUrl(source, post.postId, await onUpload(file));
+      },
+      onError: setUploadError,
     },
-    onError: setUploadError,
   });
   const editor = useContentEditor(extensions, post.Blocks, (Blocks) => onChange({ Blocks }), saving, openInserter);
   const editorState = useEditorState({
@@ -192,7 +195,7 @@ export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error
     try {
       const filename = await onUpload(file);
       if (editor.isDestroyed) throw new Error("The editor was closed before the upload finished.");
-      const content = createBlock(type, { url: getMediaUrl(post.postId, filename), description });
+      const content = createBlock(type, { url: getMediaUrl(source, post.postId, filename), description });
       const state = editor.state.apply(editor.state.tr.setSelection(bookmark.resolve(editor.state.doc)));
       finishInsertion(insertBlockAtSelection(state, content, append));
       return true;
@@ -277,7 +280,7 @@ export function EditorWorkspace({ post, saving, uploading, dirty, canSave, error
         <span className={styles.shortcut}>Ctrl / Cmd + S to save</span>
         <span>{editorState?.words ?? 0} {(editorState?.words ?? 0) === 1 ? "word" : "words"}</span>
       </footer>
-      {previewOpen && <Preview post={post} onClose={() => setPreviewOpen(false)} returnFocusRef={previewButton} />}
+      {previewOpen && <Preview post={post} source={source} onClose={() => setPreviewOpen(false)} returnFocusRef={previewButton} />}
     </main>
   );
 }

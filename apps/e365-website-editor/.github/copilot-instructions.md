@@ -26,29 +26,29 @@ Run commands from the repository root. This is a single-package React + TypeScri
 - The active entry path is `src/main.tsx` -> `src/App.tsx`. `App` owns `BrowserRouter`: `/` displays the draft catalogue, `/edit/:postId` edits one draft, and unknown routes redirect home. `src/layouts/AppShell.tsx` hides the catalogue header on editor routes.
 - The catalogue calls `getDraftIndex` in `src/services/contentIndexService.ts`, then searches, filters, and sorts the validated index in memory. Power Automate owns this index; saving a post must not regenerate or write it.
 - `src/pages/EditPost/EditPost.tsx` owns loading, the full post object, ETags, saved snapshots, uploads, and save errors. `EditorWorkspace.tsx` composes the Tiptap canvas, block inserter, settings drawer, formatting controls, and read-only preview. Drawer changes are local until Save draft.
-- Active persistence uses browser `fetch` directly against Azure Blob Storage through `src/services/`, configured by `src/config/storage.ts`. Keep storage access behind these services so a later authorization/API implementation does not require rewriting the UI.
+- Active persistence uses browser `fetch` against the same-origin drafts API (`/api/*`, an SWA managed function in `api/`) through `src/services/`, configured by `src/config/api.ts`. Keep API access behind these services so a later implementation change does not require rewriting the UI.
 - `src/lib/contentApi.ts` and `components/RichTextEditor/DraftEditor.tsx` retain a separate slug-based `/api/v1` implementation, but are not the routed editor. Trace imports from `App.tsx` before choosing which implementation to change.
 - Feature components and pages use colocated CSS modules and local `types.ts` files where needed. `main.tsx` imports `src/index.css`; `src/styles.css` is not the active global stylesheet.
 
 ## Storage and content contracts
 
-The current defaults in code and `.env.example` are:
+Drafts live in SharePoint document libraries behind the drafts API (`api/`, Graph `Sites.Selected` app-only). One or more **content sources** map `{library name} + root folder` to a catalogue; admins manage them from `/admin/sources`, and the list is stored as JSON at `siteconfig/content-sources.json` on the site (seeded from `GRAPH_DRIVE_NAME`/`GRAPH_ROOT_PATH` until first saved). Per source, the current defaults are:
 
 ```text
-contentdrafts/posts/index.json
-contentdrafts/posts/{postId}/post.json
-media/{postId}/{filename}
+{library}/{rootPath}/index.json
+{library}/{rootPath}/{postId}/post.json
+{library}/{rootPath}/{postId}/{filename}
 ```
 
-These include the `posts/` prefix, unlike the older paths in README examples. Use `src/config/storage.ts`, `src/services/BlobService.ts`, and their callers as the implementation reference.
+Media is stored in the same folder as the post it belongs to, not under a `media/` prefix. Use `src/config/api.ts`, `src/services/blobService.ts`, and their callers as the implementation reference.
 
 - IDs are immutable strings, including leading zeros such as `"00001"`. Route identity, payload `postId`, and blob identity must agree; slugs are editable metadata, not storage keys.
 - `src/types/contentIndex.ts` validates schema version 1 with Zod. `postCount` accepts a nonnegative integer or digit string and becomes a number. A count mismatch is displayed as a warning without rejecting usable posts. Index and draft reads use `cache: "no-cache"`.
-- Draft reads require an exposed `ETag`. Saves overwrite the existing block blob using `If-Match`, retain the returned ETag, and surface HTTP 412 as a conflict requiring reload. Do not retry with an unconditional overwrite.
+- Draft reads require an exposed `ETag`. Saves send `If-Match`, retain the returned ETag, and surface HTTP 412 as a conflict requiring reload. Do not retry with an unconditional overwrite.
 - `PostContent` allows additional metadata via its index signature. Preserve unknown fields when editing and saving. The case-sensitive `Blocks` field is an array of Tiptap/ProseMirror node objects, never a JSON string or a `doc` wrapper. `contentBlocks.ts` normalizes older documents on load; only the editor wraps arrays in an internal `doc`.
 - `preparePostForSave` requires a nonblank title and generates a normalized slug only when the slug is blank. Setting status to `Published` changes metadata only; it does not copy content to another container.
 - Cover uploads return a filename that is stored in `featuredImage`; saving the draft persists that association. Preview supports a stored filename or an absolute HTTPS cover URL.
-- Reuse `storageUrl.ts` for segment validation, blob-path encoding, SAS handling, and URL-query redaction. Blob services use `BlobRequestError` and `describeHttpFailure` for HTTP failures.
+- Reuse `storageUrl.ts` for segment validation and API-path encoding. API services use `BlobRequestError` and `describeHttpFailure` for HTTP failures.
 - The service file is currently named `BlobService.ts`, while editor imports use `blobService`. Account for this existing casing discrepancy when working on imports or cross-platform builds.
 
 ## Editor conventions
@@ -61,10 +61,10 @@ These include the `posts/` prefix, unlike the older paths in README examples. Us
 
 ## Azure Static Web Apps development
 
-- Copy `.env.example` to `.env.local` for local storage settings. `VITE_AZURE_DRAFTS_SAS` and `VITE_AZURE_MEDIA_SAS` configure separate container access. All `VITE_` values are compiled into the browser bundle: a SAS supplied this way is browser-visible, not production authorization.
+- Copy `.env.example` to `.env.local` for local API settings. `VITE_API_BASE_URL` is the only build-time variable; the default `/api` points at the SWA managed function.
 - Vite reads these values at build time. Changing SWA application settings alone does not rewrite an already deployed bundle; supply the intended values when building.
 - `swa-cli.config.json` defines the root app, `dist` output, and Vite development URL `http://localhost:5173`. `pnpm swa:deploy` already builds before deploying `dist`. Deployment authentication belongs outside source control.
 - There are two differing `staticwebapp.config.json` files: one at the root and one under `public`. Vite copies the public file into `dist`, which is what the deployment script uploads. For routing or security-header changes, deliberately reconcile the copies and inspect the emitted `dist/staticwebapp.config.json`; editing only the root file does not change Vite's copied configuration.
 - Preserve SPA fallback to `/index.html` so direct navigation to `/edit/00001` works, and preserve asset exclusions. Review deployed CSP alongside media/embed features; the root config contains a CSP while the public copy currently does not.
-- Azure Blob service CORS must allow local and deployed SWA origins, methods `GET, HEAD, PUT, OPTIONS`, request headers including `If-Match` and `x-ms-*`, and exposed response headers `ETag, Last-Modified, x-ms-request-id`. CORS is independent of storage authorization.
+- `staticwebapp.config.json` route rules require the `authenticated` role on every route except `/.auth/*`; SWA Easy Auth (single-tenant Entra) signs users in. The function independently validates the `x-ms-client-principal` header on each call, and requires the `admin` role for `/api/sources/{key}` writes. There is no CORS configuration: the browser only talks same-origin.
 - `docs/ui/Editor/` contains the block-inserter/settings design references. Preserve the separation between saving draft metadata and any future publishing workflow.

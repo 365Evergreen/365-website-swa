@@ -10,12 +10,12 @@ import { EditorWorkspace } from "./EditorWorkspace";
 import styles from "./EditPost.module.css";
 
 export function EditPost() {
-  const { postId } = useParams<{ postId: string }>();
-  if (!postId) return <main className={styles.loading}><Link to="/">Back to drafts</Link><p role="alert">No postId was supplied in the editor URL.</p></main>;
-  return <PostEditor key={postId} postId={postId} />;
+  const { source, postId } = useParams<{ source: string; postId: string }>();
+  if (!source || !postId) return <main className={styles.loading}><Link to="/">Back to drafts</Link><p role="alert">No content source or postId was supplied in the editor URL.</p></main>;
+  return <PostEditor key={`${source}/${postId}`} source={source} postId={postId} />;
 }
 
-function PostEditor({ postId }: { postId: string }) {
+function PostEditor({ source, postId }: { source: string; postId: string }) {
   const [post, setPost] = useState<PostContent | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState("");
   const [etag, setEtag] = useState<string | null>(null);
@@ -30,7 +30,7 @@ function PostEditor({ postId }: { postId: string }) {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    getDraft(postId, controller.signal)
+    getDraft(source, postId, controller.signal)
       .then(({ content, etag: currentEtag }: { content: PostContent; etag: string }) => {
         if (controller.signal.aborted) return;
         setPost(content);
@@ -46,7 +46,7 @@ function PostEditor({ postId }: { postId: string }) {
       });
 
     return () => controller.abort();
-  }, [postId]);
+  }, [source, postId]);
 
   useEffect(() => {
     function beforeUnload(event: BeforeUnloadEvent) {
@@ -68,7 +68,7 @@ function PostEditor({ postId }: { postId: string }) {
     setMessage(null);
     try {
       const prepared = preparePostForSave(post);
-      const nextEtag = await saveDraft(postId, prepared, etag);
+      const nextEtag = await saveDraft(source, postId, prepared, etag);
       setPost(prepared);
       setSavedSnapshot(JSON.stringify(prepared));
       setEtag(nextEtag);
@@ -81,15 +81,15 @@ function PostEditor({ postId }: { postId: string }) {
   }
 
   if (loading) return <main className={styles.loading}><p role="status">Loading draft...</p></main>;
-  if (!post) return <main className={styles.loading}><Link to="/">Back to drafts</Link><p className={styles.error} role="alert">{error ?? "Draft unavailable"}</p></main>;
+  if (!post) return <main className={styles.loading}><Link to={`/?source=${encodeURIComponent(source)}`}>Back to drafts</Link><p className={styles.error} role="alert">{error ?? "Draft unavailable"}</p></main>;
 
   return (
-    <EditorWorkspace post={post} saving={saving} uploading={uploading} dirty={dirty} canSave={Boolean(etag)} error={error} message={message}
+    <EditorWorkspace source={source} post={post} saving={saving} uploading={uploading} dirty={dirty} canSave={Boolean(etag)} error={error} message={message}
       onChange={updateSettings} onSave={() => void handleSave()}
       onUpload={async (file) => {
         setUploading(true);
         try {
-          await uploadMedia(post.postId, file);
+          await uploadMedia(source, post.postId, file);
           return file.name;
         } finally {
           setUploading(false);

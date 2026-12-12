@@ -1,3 +1,9 @@
+# Historical: Cloudflare drafts worker
+
+> Superseded by `docs/sharepoint-config.md`. Drafts now live in a SharePoint
+> document library behind the SWA managed function in `api/`; the Cloudflare
+> worker and the `contentdrafts` container are being retired.
+
 Deployment cancelled — nothing was changed. The Worker is still running the `Hello World!` stub.
 
 **What I found:** the bindings are already fully wired on `e365-drafts` — `AZURE_STORAGE_ACCOUNT=e365webstorage`, `AZURE_CONTAINER=contentdrafts`, the `AZURE_SAS_TOKEN` secret, plus `ALLOWED_ORIGINS` and `CACHE_CONTROL`. Only the code is missing, so requests to `drafts.365evergreen.com` return "Hello World!" instead of your blobs.

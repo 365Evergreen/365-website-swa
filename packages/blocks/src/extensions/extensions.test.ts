@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Editor } from "@tiptap/core";
+import { Editor, type JSONContent } from "@tiptap/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { createEditorExtensions } from "./editorExtensions";
 import { createSchemaExtensions } from "./schemaExtensions";
@@ -25,7 +25,7 @@ describe("active editor extension registry", () => {
     });
     expect(() => editor?.state.doc.check()).not.toThrow();
 
-    const saved = editor.getJSON().content ?? [];
+    const saved = (editor.getJSON().content ?? []) as JSONContent[];
     expect(saved).toHaveLength(1);
     expect(saved[0]?.type).toBe("accordion");
     expect(saved[0]?.content?.map((node) => node.type)).toEqual([header, body]);

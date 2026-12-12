@@ -4,6 +4,7 @@
     "e365-swa-editor": {
       "appLocation": ".",
       "outputLocation": "dist",
+      "apiLocation": "api",
       "appBuildCommand": "pnpm build",
       "run": "pnpm dev",
       "appDevserverUrl": "http://localhost:5173",

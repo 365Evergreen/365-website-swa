@@ -19,8 +19,8 @@
     "swa:deploy": "pnpm build && swa deploy ./dist"
   },
   "dependencies": {
-    "@azure/msal-browser": "5.31.1",
     "@e365website/blocks": "workspace:*",
+    "@e365website/ui": "workspace:*",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-code-block": "3.31.4",
     "@tiptap/extension-file-handler": "3.31.4",

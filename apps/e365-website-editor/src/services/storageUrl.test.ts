@@ -4,63 +4,56 @@ import {
   it,
 } from "vitest";
 
-import { buildBlobUrl, buildWorkerUrl } from "./storageUrl";
+import { buildApiUrl } from "./storageUrl";
 
-import { getDraftBlobPath } from "./blobService";
+import { getDraftApiPath } from "./blobService";
 
-const endpoint =
-  "https://e365webstorage.blob.core.windows.net";
-
-describe("Azure blob URL construction", () => {
-  it("builds the posts index URL", () => {
-    const url = buildBlobUrl(
-      endpoint,
-      "contentdrafts",
-      "posts/index.json",
-      "?sv=test&sp=r"
-    );
-
-    expect(url).toBe(
-      `${endpoint}/contentdrafts/posts/index.json?sv=test&sp=r`
-    );
+describe("API URL construction", () => {
+  it("builds the draft index URL", () => {
+    expect(
+      buildApiUrl("/api", "sources/posts/index")
+    ).toBe("/api/sources/posts/index");
   });
 
-  it("builds a postId-based draft path", () => {
+  it("strips trailing slashes from the base URL", () => {
     expect(
-      getDraftBlobPath("00001")
+      buildApiUrl("https://editor.example.com/api/", "sources/posts/index")
+    ).toBe("https://editor.example.com/api/sources/posts/index");
+  });
+
+  it("builds a source- and postId-based draft path", () => {
+    expect(
+      getDraftApiPath("posts", "00001")
     ).toBe(
-      "posts/00001/post.json"
+      "sources/posts/posts/00001"
     );
   });
 
   it("builds the complete draft URL", () => {
-    const url = buildBlobUrl(
-      endpoint,
-      "contentdrafts",
-      getDraftBlobPath("00003"),
-      "?sv=test&sp=rw"
+    expect(
+      buildApiUrl("/api", getDraftApiPath("posts", "00003"))
+    ).toBe(
+      "/api/sources/posts/posts/00003"
     );
+  });
 
-    expect(url).toBe(
-      `${endpoint}/contentdrafts/posts/00003/post.json?sv=test&sp=rw`
+  it("encodes path segments", () => {
+    expect(
+      buildApiUrl("/api", "sources/posts/posts/00001/media/cover%20image.webp")
+    ).toBe(
+      "/api/sources/posts/posts/00001/media/cover%2520image.webp"
     );
+  });
+
+  it("rejects path traversal in a source key", () => {
+    expect(() =>
+      getDraftApiPath("../posts", "00001")
+    ).toThrow("Invalid source");
   });
 
   it("rejects path traversal in a postId", () => {
     expect(() =>
-      getDraftBlobPath("../00001")
+      getDraftApiPath("posts", "../00001")
     ).toThrow("Invalid postId");
-  });
-});
-
-describe("Worker URL construction", () => {
-  it("maps the request path directly onto blobs, without a container segment", () => {
-    expect(buildWorkerUrl("https://drafts.example.com", "posts/00001/post.json")).toBe(
-      "https://drafts.example.com/posts/00001/post.json"
-    );
-
-    expect(buildWorkerUrl("https://drafts.example.com/", "media/00001/cover.webp")).toBe(
-      "https://drafts.example.com/media/00001/cover.webp"
-    );
   });
 });

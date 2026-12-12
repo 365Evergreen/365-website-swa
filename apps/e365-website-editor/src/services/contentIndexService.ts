@@ -1,7 +1,4 @@
-import {
-  storageConfig,
-  type StorageConfig,
-} from "../config/storage";
+import { apiConfig, type ApiConfig } from "../config/api";
 
 import {
   parseContentIndex,
@@ -13,9 +10,7 @@ import {
   describeHttpFailure,
 } from "./httpErrors";
 
-import { buildWorkerUrl } from "./storageUrl";
-
-import { getAuthHeaders } from "./authService";
+import { buildApiUrl } from "./storageUrl";
 
 export interface LoadedContentIndex {
   index: ContentIndex;
@@ -24,20 +19,17 @@ export interface LoadedContentIndex {
 }
 
 export async function getDraftIndex(
+  source: string,
   signal?: AbortSignal,
-  config: StorageConfig = storageConfig
+  config: ApiConfig = apiConfig
 ): Promise<LoadedContentIndex> {
-  const url = buildWorkerUrl(
-    config.endpoint,
-    config.draftIndexBlobPath
-  );
+  const url = buildApiUrl(config.baseUrl, `sources/${source}/index`);
 
   const response = await fetch(url, {
     method: "GET",
 
     headers: {
       Accept: "application/json",
-      ...(await getAuthHeaders()),
     },
 
     cache: "no-cache",
@@ -70,8 +62,4 @@ export async function getDraftIndex(
     etag: response.headers.get("ETag"),
     loadedAt: new Date(),
   };
-}
-
-export function getContentIndex(arg0: string) {
-  throw new Error("Function not implemented.");
 }
