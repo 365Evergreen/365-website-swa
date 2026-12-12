@@ -57,3 +57,71 @@
   background: rgba(255, 255, 255, 0.18);
   font-weight: 600;
 }
+
+.menu {
+  position: relative;
+  margin-left: 12px;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid rgba(224, 224, 224, 0.4);
+  color: #e0e0e0;
+  font: inherit;
+  font-size: 14px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.menuDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 13rem;
+  background: #fff;
+  color: #242424;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  display: grid;
+  z-index: 30;
+}
+
+.menuItem {
+  color: #242424;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+.menuItem:hover {
+  background: #ededed;
+}
+
+.menuItemActive {
+  color: #242424;
+  background: #ededed;
+  font-weight: 600;
+}
+
+.menuEmpty {
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #656565;
+}
+
+.menuDivider {
+  height: 1px;
+  background: #e6e6e6;
+  margin: 6px 4px;
+}
