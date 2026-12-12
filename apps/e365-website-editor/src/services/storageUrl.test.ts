@@ -4,7 +4,7 @@ import {
   it,
 } from "vitest";
 
-import { buildBlobUrl } from "./storageUrl";
+import { buildBlobUrl, buildWorkerUrl } from "./storageUrl";
 
 import { getDraftBlobPath } from "./blobService";
 
@@ -50,5 +50,17 @@ describe("Azure blob URL construction", () => {
     expect(() =>
       getDraftBlobPath("../00001")
     ).toThrow("Invalid postId");
+  });
+});
+
+describe("Worker URL construction", () => {
+  it("maps the request path directly onto blobs, without a container segment", () => {
+    expect(buildWorkerUrl("https://drafts.example.com", "posts/00001/post.json")).toBe(
+      "https://drafts.example.com/posts/00001/post.json"
+    );
+
+    expect(buildWorkerUrl("https://drafts.example.com/", "media/00001/cover.webp")).toBe(
+      "https://drafts.example.com/media/00001/cover.webp"
+    );
   });
 });

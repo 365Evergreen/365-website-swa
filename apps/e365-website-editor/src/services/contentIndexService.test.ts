@@ -10,19 +10,16 @@ import type { StorageConfig } from "../config/storage";
 
 import { getDraftIndex } from "./contentIndexService";
 
-const config: StorageConfig = {
-  endpoint:
-    "https://e365webstorage.blob.core.windows.net",
+vi.mock("./authService", () => ({
+  getAuthHeaders: vi.fn().mockResolvedValue({ Authorization: "Bearer test" }),
+}));
 
-  draftContainer: "contentdrafts",
+const config: StorageConfig = {
+  endpoint: "https://drafts.example.com",
 
   draftIndexBlobPath: "posts/index.json",
 
-  draftsSas: "sv=test&sp=r",
-
-  mediaContainer: "media",
-
-  mediaSas: "",
+  mediaPathPrefix: "media",
 };
 
 const payload = {
@@ -73,9 +70,12 @@ describe("getDraftIndex", () => {
       );
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "https://e365webstorage.blob.core.windows.net/contentdrafts/posts/index.json?sv=test&sp=r",
+        "https://drafts.example.com/posts/index.json",
         expect.objectContaining({
           cache: "no-cache",
+          headers: expect.objectContaining({
+            Authorization: "Bearer test",
+          }),
         })
       );
 

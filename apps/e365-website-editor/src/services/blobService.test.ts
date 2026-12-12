@@ -2,9 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StorageConfig } from "../config/storage";
 import { getDraft, saveDraft } from "./blobService";
 
+vi.mock("./authService", () => ({
+  getAuthHeaders: vi.fn().mockResolvedValue({ Authorization: "Bearer test" }),
+}));
+
 const config: StorageConfig = {
-  endpoint: "https://example.blob.core.windows.net", draftContainer: "contentdrafts",
-  draftIndexBlobPath: "posts/index.json", draftsSas: "", mediaContainer: "media", mediaSas: "",
+  endpoint: "https://drafts.example.com",
+  draftIndexBlobPath: "posts/index.json",
+  mediaPathPrefix: "media",
 };
 const post = {
   postId: "00001", title: "An article", slug: "an-article", category: "Copilot", featuredImage: "cover.webp",

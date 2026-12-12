@@ -14,18 +14,20 @@ React + TypeScript + Vite starter for browsing a Power Automate-generated draft 
 
 ## Storage layout
 
+All storage traffic goes through the **e365-drafts Cloudflare Worker** (`https://drafts.365evergreen.com`),
+which proxies the private Azure containers. No SAS tokens or storage keys exist in the browser.
+
 ```text
-https://e365webstorage.blob.core.windows.net/
-├── contentdrafts/
-│   ├── index.json
-│   └── {postId}/
-│       └── post.json
-└── media/
-    └── {postId}/
-        └── {filename}
+https://drafts.365evergreen.com/
+├── posts/index.json          → contentdrafts/posts/index.json
+├── posts/{postId}/post.json  → contentdrafts/posts/{postId}/post.json
+└── media/{postId}/{filename} → media/{postId}/{filename}
 ```
 
-`media/{postId}/{filename}` is retained as the proposed media convention; change `mediaService.ts` if the actual layout differs.
+Authentication: the editor signs in with Microsoft Entra ID (MSAL popup) and sends
+`Authorization: Bearer <token>` on draft reads/writes. Media **reads** are public so they
+work in `<img>` tags; media **uploads** require the token. The worker verifies the token
+audience/tenant and holds the storage SAS tokens server-side.
 
 ## Get started
 
@@ -36,20 +38,14 @@ pnpm check
 pnpm dev
 ```
 
-The storage endpoint already defaults to `https://e365webstorage.blob.core.windows.net`. If the container is private, set `VITE_AZURE_DRAFTS_SAS` in `.env.local`.
+The endpoint defaults to the drafts worker. `VITE_ENTRA_CLIENT_ID` / `VITE_ENTRA_TENANT_ID`
+must be set (see `.env.example`); the app registration has SPA redirect URIs registered for
+`http://localhost:5173/` and the production SWA hostname.
 
-> `VITE_` values are included in the browser bundle. A write SAS placed there is visible to every user. This setup is for the current direct-container development phase, not production authorization.
+## CORS
 
-## Azure Blob CORS
-
-Configure Blob service CORS for the local and deployed SWA origins:
-
-- Methods: `GET, HEAD, PUT, OPTIONS`
-- Allowed headers: `*`
-- Exposed headers: `ETag, Last-Modified, x-ms-request-id`
-- Suggested max age: `3600`
-
-CORS is not access control.
+CORS is configured on the worker via its `ALLOWED_ORIGINS` binding; nothing to set on Azure
+Blob since the browser never talks to storage directly.
 
 ## Draft index contract
 
@@ -68,6 +64,8 @@ pnpm swa:deploy
 
 `staticwebapp.config.json` supplies the SPA navigation fallback so direct links such as `/edit/00001` resolve correctly.
 
-## Future API migration
+## Worker integration
 
-The UI imports storage operations only through `contentIndexService.ts`, `blobService.ts`, and `mediaService.ts`. Replace those service implementations when a Cloudflare Worker or per-blob authorization service is introduced; routes and components can remain unchanged.
+The UI imports storage operations only through `contentIndexService.ts`, `blobService.ts`, and
+`mediaService.ts`; routes and components are storage-agnostic. The worker source lives in
+`apps/e365-drafts` (see its README for bindings, SAS secrets and deployment).

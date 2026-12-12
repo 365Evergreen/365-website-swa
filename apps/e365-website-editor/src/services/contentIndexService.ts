@@ -13,7 +13,9 @@ import {
   describeHttpFailure,
 } from "./httpErrors";
 
-import { buildBlobUrl } from "./storageUrl";
+import { buildWorkerUrl } from "./storageUrl";
+
+import { getAuthHeaders } from "./authService";
 
 export interface LoadedContentIndex {
   index: ContentIndex;
@@ -25,11 +27,9 @@ export async function getDraftIndex(
   signal?: AbortSignal,
   config: StorageConfig = storageConfig
 ): Promise<LoadedContentIndex> {
-  const url = buildBlobUrl(
+  const url = buildWorkerUrl(
     config.endpoint,
-    config.draftContainer,
-    config.draftIndexBlobPath,
-    config.draftsSas
+    config.draftIndexBlobPath
   );
 
   const response = await fetch(url, {
@@ -37,6 +37,7 @@ export async function getDraftIndex(
 
     headers: {
       Accept: "application/json",
+      ...(await getAuthHeaders()),
     },
 
     cache: "no-cache",

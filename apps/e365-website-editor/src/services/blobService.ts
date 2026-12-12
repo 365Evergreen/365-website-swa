@@ -13,8 +13,10 @@ import {
 
 import {
   assertSafeSegment,
-  buildBlobUrl,
+  buildWorkerUrl,
 } from "./storageUrl";
+
+import { getAuthHeaders } from "./authService";
 
 export interface BlobDocument<T> {
   content: T;
@@ -41,11 +43,9 @@ export async function getDraft(
   signal?: AbortSignal,
   config: StorageConfig = storageConfig
 ): Promise<BlobDocument<PostContent>> {
-  const url = buildBlobUrl(
+  const url = buildWorkerUrl(
     config.endpoint,
-    config.draftContainer,
-    getDraftBlobPath(postId),
-    config.draftsSas
+    getDraftBlobPath(postId)
   );
 
   const response = await fetch(url, {
@@ -53,6 +53,7 @@ export async function getDraft(
 
     headers: {
       Accept: "application/json",
+      ...(await getAuthHeaders()),
     },
 
     cache: "no-cache",
@@ -112,11 +113,9 @@ export async function saveDraft(
     );
   }
 
-  const url = buildBlobUrl(
+  const url = buildWorkerUrl(
     config.endpoint,
-    config.draftContainer,
-    getDraftBlobPath(postId),
-    config.draftsSas
+    getDraftBlobPath(postId)
   );
 
   const response = await fetch(url, {
@@ -124,9 +123,8 @@ export async function saveDraft(
 
     headers: {
       "Content-Type": "application/json",
-      "x-ms-blob-content-type": "application/json",
-      "x-ms-blob-type": "BlockBlob",
       "If-Match": etag,
+      ...(await getAuthHeaders()),
     },
 
     body: JSON.stringify(postContentSchema.parse(content)),

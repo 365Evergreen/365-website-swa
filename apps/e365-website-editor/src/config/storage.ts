@@ -1,10 +1,13 @@
 export interface StorageConfig {
   endpoint: string;
-  draftContainer: string;
   draftIndexBlobPath: string;
-  draftsSas: string;
-  mediaContainer: string;
-  mediaSas: string;
+  mediaPathPrefix: string;
+}
+
+export interface EntraConfig {
+  clientId: string;
+  tenantId: string;
+  redirectUri: string | null;
 }
 
 function withoutTrailingSlash(value: string): string {
@@ -12,26 +15,24 @@ function withoutTrailingSlash(value: string): string {
 }
 
 export const storageConfig: StorageConfig = {
+  // The drafts worker proxies the private contentdrafts/media containers.
   endpoint: withoutTrailingSlash(
     import.meta.env.VITE_AZURE_STORAGE_ENDPOINT ??
-      "https://e365webstorage.blob.core.windows.net"
+      "https://drafts.365evergreen.com"
   ),
-
-  draftContainer:
-    import.meta.env.VITE_DRAFT_CONTAINER ??
-    "contentdrafts",
 
   draftIndexBlobPath:
     import.meta.env.VITE_DRAFT_INDEX_BLOB_PATH ??
     "posts/index.json",
 
-  draftsSas:
-    import.meta.env.VITE_AZURE_DRAFTS_SAS ?? "",
-
-  mediaContainer:
-    import.meta.env.VITE_MEDIA_CONTAINER ??
+  // The worker routes /media/* to the media container.
+  mediaPathPrefix:
+    import.meta.env.VITE_MEDIA_PATH_PREFIX ??
     "media",
+};
 
-  mediaSas:
-    import.meta.env.VITE_AZURE_MEDIA_SAS ?? "",
+export const entraConfig: EntraConfig = {
+  clientId: import.meta.env.VITE_ENTRA_CLIENT_ID ?? "",
+  tenantId: import.meta.env.VITE_ENTRA_TENANT_ID ?? "",
+  redirectUri: import.meta.env.VITE_ENTRA_REDIRECT_URI ?? null,
 };

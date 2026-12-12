@@ -27,6 +27,14 @@ export function buildBlobUrl(
   return query ? `${base}?${query}` : base;
 }
 
+/**
+ * Builds a URL against the drafts worker, which maps the request path
+ * directly onto blobs inside its bound containers (no container segment).
+ */
+export function buildWorkerUrl(endpoint: string, blobPath: string): string {
+  return `${endpoint.replace(/\/+$/, "")}/${encodeBlobPath(blobPath)}`;
+}
+
 export function redactQuery(url: string): string {
   const parsed = new URL(url);
   parsed.search = "";
