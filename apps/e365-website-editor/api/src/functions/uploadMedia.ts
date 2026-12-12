@@ -6,9 +6,10 @@ import {
 } from "@azure/functions";
 
 import { readGraphConfig } from "../config.js";
-import { getDriveId, putDriveItemContent } from "../graph.js";
+import { putDriveItemContent } from "../graph.js";
 import { errorResponse, requireUser } from "../http.js";
 import { mediaItemPath } from "../paths.js";
+import { resolveSource } from "../sources.js";
 
 const MAX_MEDIA_BYTES = 4 * 1024 * 1024;
 
@@ -26,8 +27,12 @@ export async function uploadMedia(
     const config = readGraphConfig();
     const postId = request.params.postId!;
     const filename = request.params.filename!;
-    const driveId = await getDriveId(config);
-    const itemPath = mediaItemPath(config.rootPath, postId, filename);
+    const resolution = await resolveSource(config, request.params.source!);
+    const itemPath = mediaItemPath(
+      resolution.source.rootPath,
+      postId,
+      filename
+    );
 
     const contentLength = Number(request.headers.get("Content-Length") ?? "0");
 
@@ -50,7 +55,7 @@ export async function uploadMedia(
 
     const etag = await putDriveItemContent(
       config,
-      driveId,
+      resolution.driveId,
       itemPath,
       request.body,
       contentType
@@ -68,7 +73,7 @@ export async function uploadMedia(
 
 app.http("uploadMedia", {
   methods: ["PUT"],
-  route: "posts/{postId}/media/{filename}",
+  route: "sources/{source}/posts/{postId}/media/{filename}",
   authLevel: "anonymous",
   handler: uploadMedia,
 });

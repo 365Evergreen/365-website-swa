@@ -19,10 +19,11 @@ export interface LoadedContentIndex {
 }
 
 export async function getDraftIndex(
+  source: string,
   signal?: AbortSignal,
   config: ApiConfig = apiConfig
 ): Promise<LoadedContentIndex> {
-  const url = buildApiUrl(config.baseUrl, "index");
+  const url = buildApiUrl(config.baseUrl, `sources/${source}/index`);
 
   const response = await fetch(url, {
     method: "GET",

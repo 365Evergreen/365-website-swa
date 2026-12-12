@@ -26,23 +26,23 @@ describe("draft block persistence", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...post, Blocks }), {
       headers: { ETag: '"loaded"' },
     })));
-    const result = await getDraft("00001", undefined, config);
+    const result = await getDraft("posts", "00001", undefined, config);
     expect(result).toEqual({ content: post, etag: '"loaded"' });
   });
 
-  it("reads the draft from the drafts API", async () => {
+  it("reads the draft from the source-scoped drafts API", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(JSON.stringify(post), {
       headers: { ETag: '"loaded"' },
     }));
     vi.stubGlobal("fetch", fetch);
-    await getDraft("00001", undefined, config);
-    expect(fetch.mock.calls[0]?.[0]).toBe("https://editor.example.com/api/posts/00001");
+    await getDraft("posts", "00001", undefined, config);
+    expect(fetch.mock.calls[0]?.[0]).toBe("https://editor.example.com/api/sources/posts/posts/00001");
   });
 
   it("writes the whole post with an array, nested block objects, metadata, and the original ETag", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(null, { headers: { ETag: '"saved"' } }));
     vi.stubGlobal("fetch", fetch);
-    expect(await saveDraft("00001", post, '"loaded"', config)).toBe('"saved"');
+    expect(await saveDraft("posts", "00001", post, '"loaded"', config)).toBe('"saved"');
     const request = fetch.mock.calls[0]?.[1];
     if (!request) throw new Error("Expected a draft save request.");
     expect(request.headers).toMatchObject({ "If-Match": '"loaded"' });
@@ -52,6 +52,6 @@ describe("draft block persistence", () => {
 
   it("does not overwrite a concurrent edit", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 412 })));
-    await expect(saveDraft("00001", post, '"old"', config)).rejects.toThrow("Reload before saving");
+    await expect(saveDraft("posts", "00001", post, '"old"', config)).rejects.toThrow("Reload before saving");
   });
 });

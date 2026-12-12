@@ -57,12 +57,13 @@ describe("getDraftIndex", () => {
       vi.stubGlobal("fetch", fetchMock);
 
       const result = await getDraftIndex(
+        "posts",
         undefined,
         config
       );
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "https://editor.example.com/api/index",
+        "https://editor.example.com/api/sources/posts/index",
         expect.objectContaining({
           cache: "no-cache",
           headers: expect.objectContaining({
@@ -92,7 +93,7 @@ describe("getDraftIndex", () => {
     );
 
     await expect(
-      getDraftIndex(undefined, config)
+      getDraftIndex("posts", undefined, config)
     ).rejects.toThrow("not found");
   });
 });

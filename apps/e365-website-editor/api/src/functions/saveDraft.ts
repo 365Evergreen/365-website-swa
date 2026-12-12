@@ -7,13 +7,13 @@ import {
 
 import { readGraphConfig } from "../config.js";
 import {
-  getDriveId,
   getDriveItemMeta,
   GraphRequestError,
   putDriveItemContent,
 } from "../graph.js";
 import { errorResponse, requireUser } from "../http.js";
 import { draftItemPath } from "../paths.js";
+import { resolveSource } from "../sources.js";
 
 export async function saveDraft(
   request: HttpRequest,
@@ -28,10 +28,8 @@ export async function saveDraft(
   try {
     const config = readGraphConfig();
     const postId = request.params.postId!;
-    const driveId = await getDriveId(config);
-    const itemPath = draftItemPath(config.rootPath, postId);
-
-    const ifMatch = request.headers.get("If-Match");
+    const resolution = await resolveSource(config, request.params.source!);
+    const itemPath = draftItemPath(resolution.source.rootPath, postId);
 
     if (!request.body) {
       return {
@@ -40,8 +38,14 @@ export async function saveDraft(
       };
     }
 
+    const ifMatch = request.headers.get("If-Match");
+
     if (ifMatch) {
-      const meta = await getDriveItemMeta(config, driveId, itemPath);
+      const meta = await getDriveItemMeta(
+        config,
+        resolution.driveId,
+        itemPath
+      );
 
       if (!meta || meta.etag !== ifMatch) {
         return {
@@ -56,7 +60,7 @@ export async function saveDraft(
 
     const etag = await putDriveItemContent(
       config,
-      driveId,
+      resolution.driveId,
       itemPath,
       request.body,
       "application/json"
@@ -76,7 +80,7 @@ export async function saveDraft(
 
 app.http("saveDraft", {
   methods: ["PUT"],
-  route: "posts/{postId}",
+  route: "sources/{source}/posts/{postId}",
   authLevel: "anonymous",
   handler: saveDraft,
 });

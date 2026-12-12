@@ -11,43 +11,49 @@ import { getDraftApiPath } from "./blobService";
 describe("API URL construction", () => {
   it("builds the draft index URL", () => {
     expect(
-      buildApiUrl("/api", "index")
-    ).toBe("/api/index");
+      buildApiUrl("/api", "sources/posts/index")
+    ).toBe("/api/sources/posts/index");
   });
 
   it("strips trailing slashes from the base URL", () => {
     expect(
-      buildApiUrl("https://editor.example.com/api/", "index")
-    ).toBe("https://editor.example.com/api/index");
+      buildApiUrl("https://editor.example.com/api/", "sources/posts/index")
+    ).toBe("https://editor.example.com/api/sources/posts/index");
   });
 
-  it("builds a postId-based draft path", () => {
+  it("builds a source- and postId-based draft path", () => {
     expect(
-      getDraftApiPath("00001")
+      getDraftApiPath("posts", "00001")
     ).toBe(
-      "posts/00001"
+      "sources/posts/posts/00001"
     );
   });
 
   it("builds the complete draft URL", () => {
     expect(
-      buildApiUrl("/api", getDraftApiPath("00003"))
+      buildApiUrl("/api", getDraftApiPath("posts", "00003"))
     ).toBe(
-      "/api/posts/00003"
+      "/api/sources/posts/posts/00003"
     );
   });
 
   it("encodes path segments", () => {
     expect(
-      buildApiUrl("/api", "posts/00001/media/cover%20image.webp")
+      buildApiUrl("/api", "sources/posts/posts/00001/media/cover%20image.webp")
     ).toBe(
-      "/api/posts/00001/media/cover%2520image.webp"
+      "/api/sources/posts/posts/00001/media/cover%2520image.webp"
     );
+  });
+
+  it("rejects path traversal in a source key", () => {
+    expect(() =>
+      getDraftApiPath("../posts", "00001")
+    ).toThrow("Invalid source");
   });
 
   it("rejects path traversal in a postId", () => {
     expect(() =>
-      getDraftApiPath("../00001")
+      getDraftApiPath("posts", "../00001")
     ).toThrow("Invalid postId");
   });
 });

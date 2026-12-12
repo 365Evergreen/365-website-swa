@@ -1,9 +1,19 @@
-import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from "@azure/functions";
+import {
+  app,
+  type HttpRequest,
+  type HttpResponseInit,
+  type InvocationContext,
+} from "@azure/functions";
 
 import { readGraphConfig } from "../config.js";
-import { getDriveId, getDriveItemContent, getDriveItemMeta, GraphRequestError } from "../graph.js";
+import {
+  getDriveItemContent,
+  getDriveItemMeta,
+  GraphRequestError,
+} from "../graph.js";
 import { errorResponse, requireUser } from "../http.js";
 import { indexItemPath } from "../paths.js";
+import { resolveSource } from "../sources.js";
 
 export async function contentIndex(
   request: HttpRequest,
@@ -17,16 +27,24 @@ export async function contentIndex(
 
   try {
     const config = readGraphConfig();
-    const driveId = await getDriveId(config);
-    const itemPath = indexItemPath(config.rootPath);
+    const resolution = await resolveSource(config, request.params.source!);
+    const itemPath = indexItemPath(resolution.source.rootPath);
 
-    const meta = await getDriveItemMeta(config, driveId, itemPath);
+    const meta = await getDriveItemMeta(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!meta) {
       throw new GraphRequestError("The draft index does not exist yet", 404);
     }
 
-    const content = await getDriveItemContent(config, driveId, itemPath);
+    const content = await getDriveItemContent(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!content.ok) {
       throw new GraphRequestError(
@@ -51,7 +69,7 @@ export async function contentIndex(
 
 app.http("contentIndex", {
   methods: ["GET"],
-  route: "index",
+  route: "sources/{source}/index",
   authLevel: "anonymous",
   handler: contentIndex,
 });

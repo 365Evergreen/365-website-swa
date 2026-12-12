@@ -7,13 +7,13 @@ import {
 
 import { readGraphConfig } from "../config.js";
 import {
-  getDriveId,
   getDriveItemContent,
   getDriveItemMeta,
   GraphRequestError,
 } from "../graph.js";
 import { errorResponse, requireUser } from "../http.js";
 import { draftItemPath } from "../paths.js";
+import { resolveSource } from "../sources.js";
 
 export async function getDraft(
   request: HttpRequest,
@@ -28,16 +28,24 @@ export async function getDraft(
   try {
     const config = readGraphConfig();
     const postId = request.params.postId!;
-    const driveId = await getDriveId(config);
-    const itemPath = draftItemPath(config.rootPath, postId);
+    const resolution = await resolveSource(config, request.params.source!);
+    const itemPath = draftItemPath(resolution.source.rootPath, postId);
 
-    const meta = await getDriveItemMeta(config, driveId, itemPath);
+    const meta = await getDriveItemMeta(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!meta) {
       throw new GraphRequestError("Draft not found", 404);
     }
 
-    const content = await getDriveItemContent(config, driveId, itemPath);
+    const content = await getDriveItemContent(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!content.ok) {
       throw new GraphRequestError(
@@ -62,7 +70,7 @@ export async function getDraft(
 
 app.http("getDraft", {
   methods: ["GET"],
-  route: "posts/{postId}",
+  route: "sources/{source}/posts/{postId}",
   authLevel: "anonymous",
   handler: getDraft,
 });

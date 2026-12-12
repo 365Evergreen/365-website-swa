@@ -18,7 +18,10 @@ export class GraphRequestError extends Error {
 
 let credential: ClientSecretCredential | null = null;
 let cachedToken: { token: string; expiresAt: number } | null = null;
-let driveIdCache: { driveId: string; resolvedAt: number } | null = null;
+const driveIdCaches = new Map<
+  string,
+  { driveId: string; resolvedAt: number }
+>();
 
 function getCredential(config: GraphConfig): ClientSecretCredential {
   if (!credential) {
@@ -104,19 +107,18 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Resolves the document library drive that holds drafts.
- * A configured GRAPH_DRIVE_ID skips the lookup entirely.
+ * Resolves a document library drive by name on the configured site.
+ * Results are cached briefly to avoid a lookup per request.
  */
-export async function getDriveId(config: GraphConfig): Promise<string> {
-  if (config.driveId) {
-    return config.driveId;
-  }
+export async function getDriveIdByName(
+  config: GraphConfig,
+  driveName: string
+): Promise<string> {
+  const cacheKey = driveName.toLowerCase();
+  const cached = driveIdCaches.get(cacheKey);
 
-  if (
-    driveIdCache &&
-    Date.now() - driveIdCache.resolvedAt < DRIVE_NAME_CACHE_TTL_MS
-  ) {
-    return driveIdCache.driveId;
+  if (cached && Date.now() - cached.resolvedAt < DRIVE_NAME_CACHE_TTL_MS) {
+    return cached.driveId;
   }
 
   const response = await graphFetch(config, `/sites/${config.siteId}/drives`);
@@ -134,23 +136,34 @@ export async function getDriveId(config: GraphConfig): Promise<string> {
 
   const drive = payload.value?.find(
     (candidate) =>
-      candidate.name === config.driveName &&
+      candidate.name === driveName &&
       candidate.driveType === "documentLibrary"
   );
 
   if (!drive?.id) {
     throw new GraphRequestError(
-      `No document library named "${config.driveName}" exists on the drafts site`,
+      `No document library named "${driveName}" exists on the drafts site`,
       500
     );
   }
 
-  driveIdCache = {
+  driveIdCaches.set(cacheKey, {
     driveId: drive.id,
     resolvedAt: Date.now(),
-  };
+  });
 
   return drive.id;
+}
+
+/**
+ * Resolves the default drive (env-configured id or library name).
+ */
+export async function getDriveId(config: GraphConfig): Promise<string> {
+  if (config.driveId) {
+    return config.driveId;
+  }
+
+  return getDriveIdByName(config, config.driveName);
 }
 
 function encodeItemPath(itemPath: string): string {

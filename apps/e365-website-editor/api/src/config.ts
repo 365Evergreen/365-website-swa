@@ -6,6 +6,7 @@ export interface GraphConfig {
   driveId: string | null;
   driveName: string;
   rootPath: string;
+  configPath: string;
 }
 
 function readRequired(env: Record<string, string | undefined>, name: string): string {
@@ -31,5 +32,7 @@ export function readGraphConfig(
     driveId: env["GRAPH_DRIVE_ID"]?.trim() || null,
     driveName: env["GRAPH_DRIVE_NAME"]?.trim() || "Documents",
     rootPath: rootPath || "posts",
+    configPath: (env["GRAPH_CONFIG_PATH"] ?? "siteconfig/content-sources.json")
+      .replace(/^\/+|\/+$/g, ""),
   };
 }

@@ -19,28 +19,31 @@ export interface DraftDocument<T> {
 }
 
 /**
- * Returns the API path of a post.
+ * Returns the API path of a post within a content source.
  */
 export function getDraftApiPath(
+  source: string,
   postId: string
 ): string {
+  assertSafeSegment(source, "source");
   assertSafeSegment(postId, "postId");
 
-  return `posts/${postId}`;
+  return `sources/${source}/posts/${postId}`;
 }
 
 /**
  * Retrieves an existing draft from the drafts API,
- * which reads it from the SharePoint drafts library.
+ * which reads it from the source's SharePoint library.
  */
 export async function getDraft(
+  source: string,
   postId: string,
   signal?: AbortSignal,
   config: ApiConfig = apiConfig
 ): Promise<DraftDocument<PostContent>> {
   const url = buildApiUrl(
     config.baseUrl,
-    getDraftApiPath(postId)
+    getDraftApiPath(source, postId)
   );
 
   const response = await fetch(url, {
@@ -96,6 +99,7 @@ export async function getDraft(
  * that has changed since it was retrieved.
  */
 export async function saveDraft(
+  source: string,
   postId: string,
   content: PostContent,
   etag: string,
@@ -109,7 +113,7 @@ export async function saveDraft(
 
   const url = buildApiUrl(
     config.baseUrl,
-    getDraftApiPath(postId)
+    getDraftApiPath(source, postId)
   );
 
   const response = await fetch(url, {

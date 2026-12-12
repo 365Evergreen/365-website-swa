@@ -32,12 +32,12 @@ Run commands from the repository root. This is a single-package React + TypeScri
 
 ## Storage and content contracts
 
-Drafts live in a SharePoint document library behind the drafts API (`api/`, Graph `Sites.Selected` app-only). The current defaults in code and `.env.example` are:
+Drafts live in SharePoint document libraries behind the drafts API (`api/`, Graph `Sites.Selected` app-only). One or more **content sources** map `{library name} + root folder` to a catalogue; admins manage them from `/admin/sources`, and the list is stored as JSON at `siteconfig/content-sources.json` on the site (seeded from `GRAPH_DRIVE_NAME`/`GRAPH_ROOT_PATH` until first saved). Per source, the current defaults are:
 
 ```text
-{library}/posts/index.json
-{library}/posts/{postId}/post.json
-{library}/posts/{postId}/{filename}
+{library}/{rootPath}/index.json
+{library}/{rootPath}/{postId}/post.json
+{library}/{rootPath}/{postId}/{filename}
 ```
 
 Media is stored in the same folder as the post it belongs to, not under a `media/` prefix. Use `src/config/api.ts`, `src/services/blobService.ts`, and their callers as the implementation reference.
@@ -66,5 +66,5 @@ Media is stored in the same folder as the post it belongs to, not under a `media
 - `swa-cli.config.json` defines the root app, `dist` output, and Vite development URL `http://localhost:5173`. `pnpm swa:deploy` already builds before deploying `dist`. Deployment authentication belongs outside source control.
 - There are two differing `staticwebapp.config.json` files: one at the root and one under `public`. Vite copies the public file into `dist`, which is what the deployment script uploads. For routing or security-header changes, deliberately reconcile the copies and inspect the emitted `dist/staticwebapp.config.json`; editing only the root file does not change Vite's copied configuration.
 - Preserve SPA fallback to `/index.html` so direct navigation to `/edit/00001` works, and preserve asset exclusions. Review deployed CSP alongside media/embed features; the root config contains a CSP while the public copy currently does not.
-- `staticwebapp.config.json` route rules require the `authenticated` role on every route except `/.auth/*`; SWA Easy Auth (single-tenant Entra) signs users in. The function independently validates the `x-ms-client-principal` header on each call. There is no CORS configuration: the browser only talks same-origin.
+- `staticwebapp.config.json` route rules require the `authenticated` role on every route except `/.auth/*`; SWA Easy Auth (single-tenant Entra) signs users in. The function independently validates the `x-ms-client-principal` header on each call, and requires the `admin` role for `/api/sources/{key}` writes. There is no CORS configuration: the browser only talks same-origin.
 - `docs/ui/Editor/` contains the block-inserter/settings design references. Preserve the separation between saving draft metadata and any future publishing workflow.

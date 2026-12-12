@@ -7,13 +7,13 @@ import {
 
 import { readGraphConfig } from "../config.js";
 import {
-  getDriveId,
   getDriveItemContent,
   getDriveItemMeta,
   GraphRequestError,
 } from "../graph.js";
 import { errorResponse, requireUser } from "../http.js";
 import { mediaItemPath } from "../paths.js";
+import { resolveSource } from "../sources.js";
 
 export async function getMedia(
   request: HttpRequest,
@@ -29,16 +29,28 @@ export async function getMedia(
     const config = readGraphConfig();
     const postId = request.params.postId!;
     const filename = request.params.filename!;
-    const driveId = await getDriveId(config);
-    const itemPath = mediaItemPath(config.rootPath, postId, filename);
+    const resolution = await resolveSource(config, request.params.source!);
+    const itemPath = mediaItemPath(
+      resolution.source.rootPath,
+      postId,
+      filename
+    );
 
-    const meta = await getDriveItemMeta(config, driveId, itemPath);
+    const meta = await getDriveItemMeta(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!meta) {
       throw new GraphRequestError("Media file not found", 404);
     }
 
-    const content = await getDriveItemContent(config, driveId, itemPath);
+    const content = await getDriveItemContent(
+      config,
+      resolution.driveId,
+      itemPath
+    );
 
     if (!content.ok) {
       throw new GraphRequestError(
@@ -62,7 +74,7 @@ export async function getMedia(
 
 app.http("getMedia", {
   methods: ["GET"],
-  route: "posts/{postId}/media/{filename}",
+  route: "sources/{source}/posts/{postId}/media/{filename}",
   authLevel: "anonymous",
   handler: getMedia,
 });

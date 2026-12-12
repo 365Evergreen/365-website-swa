@@ -39,7 +39,7 @@ describe("editor keyboard and toolbar focus", () => {
     root = createRoot(container);
     function Harness() {
       const [post, setPost] = useState(initialPost);
-      return <MemoryRouter><EditorWorkspace post={post} saving={false} uploading={false} dirty={false}
+      return <MemoryRouter><EditorWorkspace source="posts" post={post} saving={false} uploading={false} dirty={false}
         canSave error={null} message={null} onSave={onSave} onUpload={async (file) => file.name}
         onChange={(changes) => setPost((current) => ({ ...current, ...changes }))} /></MemoryRouter>;
     }

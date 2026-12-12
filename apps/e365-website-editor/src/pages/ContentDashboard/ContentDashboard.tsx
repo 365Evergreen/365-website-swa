@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getDraftIndex } from "../../services/contentIndexService";
+import { getSources, type ContentSource } from "../../services/sourcesService";
 import type { ContentIndex, ContentIndexItem } from "../../types/contentIndex";
 import styles from "./ContentDashboard.module.css";
 
@@ -16,6 +17,9 @@ function formatModified(value: string): string {
 }
 
 export function ContentDashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [sources, setSources] = useState<ContentSource[] | null>(null);
+  const [sourcesError, setSourcesError] = useState<string | null>(null);
   const [result, setResult] = useState<ContentIndex | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -26,14 +30,47 @@ export function ContentDashboard() {
   const refresh = useCallback(() => setRefreshKey((value) => value + 1), []);
 
   useEffect(() => {
+    let active = true;
+    getSources()
+      .then((available) => {
+        if (!active) return;
+        setSources(available);
+      })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        setSourcesError(cause instanceof Error ? cause.message : "Unable to load content sources");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const enabledSources = useMemo(
+    () => sources?.filter((source) => source.enabled) ?? [],
+    [sources],
+  );
+
+  const requestedSource = searchParams.get("source");
+  const selectedSource =
+    enabledSources.find((source) => source.key === requestedSource) ??
+    enabledSources[0] ??
+    null;
+
+  useEffect(() => {
+    if (!selectedSource) {
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
     setLoading(true);
     setError(null);
 
-    getDraftIndex(controller.signal)
+    getDraftIndex(selectedSource.key, controller.signal)
       .then(({ index }: { index: ContentIndex }) => setResult(index))
       .catch((cause: unknown) => {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
+        setResult(null);
         setError(cause instanceof Error ? cause.message : "Unable to load draft index");
       })
       .finally(() => {
@@ -41,7 +78,15 @@ export function ContentDashboard() {
       });
 
     return () => controller.abort();
-  }, [refreshKey]);
+  }, [selectedSource?.key, refreshKey]);
+
+  function selectSource(key: string) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("source", key);
+      return next;
+    }, { replace: true });
+  }
 
   const categories = useMemo(() => {
     if (!result) return [];
@@ -68,13 +113,42 @@ export function ContentDashboard() {
       <div className={styles.headingRow}>
         <div>
           <p className={styles.eyebrow}>Content catalogue</p>
-          <h1>Drafts</h1>
-          <p className={styles.lead}>Browse the latest snapshot from the drafts library: <code>posts/index.json</code>.</p>
+          <h1>{selectedSource ? selectedSource.displayName : "Drafts"}</h1>
+          <p className={styles.lead}>
+            Browse the latest snapshot from{" "}
+            <code>{selectedSource ? `${selectedSource.rootPath || "library root"}/index.json` : "the content sources"}</code>.
+          </p>
         </div>
-        <button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading}>
-          {loading ? "Refreshing…" : "Refresh index"}
-        </button>
+        <div>
+          {enabledSources.length > 1 && (
+            <select
+              aria-label="Content source"
+              value={selectedSource?.key ?? ""}
+              onChange={(event) => selectSource(event.target.value)}
+            >
+              {enabledSources.map((source) => (
+                <option key={source.key} value={source.key}>{source.displayName}</option>
+              ))}
+            </select>
+          )}
+          <button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading || !selectedSource}>
+            {loading ? "Refreshing…" : "Refresh index"}
+          </button>
+        </div>
       </div>
+
+      {sourcesError && (
+        <div className={styles.error} role="alert">
+          <strong>Content sources unavailable.</strong> {sourcesError}
+          <button type="button" onClick={refresh}>Try again</button>
+        </div>
+      )}
+
+      {!sourcesError && sources !== null && enabledSources.length === 0 && (
+        <div className={styles.empty} role="status">
+          No content sources are configured yet. A site admin can add them under Content sources.
+        </div>
+      )}
 
       {error && (
         <div className={styles.error} role="alert">
@@ -83,7 +157,7 @@ export function ContentDashboard() {
         </div>
       )}
 
-      {result && (
+      {result && selectedSource && (
         <>
           <section className={styles.summary} aria-label="Index summary">
             <div><span>Indexed posts</span><strong>{result.postCount}</strong></div>
@@ -125,7 +199,7 @@ export function ContentDashboard() {
                       <td><span className={styles.status}>{post.status}</span></td>
                       <td>{post.category ?? "Uncategorised"}</td>
                       <td>{formatModified(post.modified)}</td>
-                      <td><Link className={styles.editLink} to={`/edit/${encodeURIComponent(post.id)}`}>Edit</Link></td>
+                      <td><Link className={styles.editLink} to={`/edit/${encodeURIComponent(selectedSource.key)}/${encodeURIComponent(post.id)}`}>Edit</Link></td>
                     </tr>
                   ))}
                 </tbody>
@@ -135,7 +209,7 @@ export function ContentDashboard() {
         </>
       )}
 
-      {!result && loading && <div className={styles.loading} role="status">Loading draft index…</div>}
+      {!result && loading && selectedSource && <div className={styles.loading} role="status">Loading draft index…</div>}
     </main>
   );
 }
