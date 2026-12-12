@@ -43,5 +43,11 @@
     "react-dom": "^19.3.0",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
+  },
+  "pnpm.onlyBuiltDependencies":{
+     "core-js-pure":"",
+      "esbuild":"",
+      "keytar":"", 
+      "workerd":""
   }
 }
